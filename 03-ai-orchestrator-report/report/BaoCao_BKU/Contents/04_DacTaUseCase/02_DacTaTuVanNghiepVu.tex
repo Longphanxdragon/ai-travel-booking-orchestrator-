@@ -6,7 +6,7 @@ Mục này trình bày đặc tả chi tiết 3 ca sử dụng nền tảng tạ
 \subsection{UC-01: Tiếp nhận Hội thoại Đa kênh \& Tự động Ẩn danh hóa PII}
 \label{subsec:spec_uc01}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
@@ -28,7 +28,7 @@ Mục này trình bày đặc tả chi tiết 3 ca sử dụng nền tảng tạ
     \item Hệ thống chuyển thông điệp vào module \texttt{ConversationDataCleaner.anonymize\_pii()}.
     \item Bộ lọc Regex tất định quét và thay thế:
     \begin{itemize}
-        \item Số điện thoại: $0912345678 \longrightarrow 091****678$.
+        \item Số điện thoại: \texttt{0912345678} $\longrightarrow$ \texttt{091****678}.
         \item Email: $tuan@gmail.com \longrightarrow \text{[PROTECTED\_EMAIL]}$.
     \end{itemize}
     \item Thông điệp đã làm sạch được đóng gói vào đối tượng chuẩn \texttt{ChatRequest} và chuyển tiếp tới Tác tử Điều phối (Orchestrator).
@@ -49,7 +49,7 @@ Mục này trình bày đặc tả chi tiết 3 ca sử dụng nền tảng tạ
 \subsection{UC-02: Tra cứu Phương tiện Di chuyển Thời gian thực (Function Calling)}
 \label{subsec:spec_uc02}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
@@ -86,7 +86,7 @@ Mục này trình bày đặc tả chi tiết 3 ca sử dụng nền tảng tạ
 \subsection{UC-03: Tra cứu Lưu trú \& Chính sách qua Hybrid Search}
 \label{subsec:spec_uc03}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}

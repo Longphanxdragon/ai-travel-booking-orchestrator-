@@ -1,5 +1,8 @@
-\subsection{Hạn chế và Hướng phát triển}
+\section{Hạn chế và Hướng phát triển}
 \begin{itemize}
-    \item \textbf{Độ trễ (Latency):} Việc đàm phán Đa tác tử tốn nhiều vòng lặp, dẫn đến thời gian sinh văn bản cao (5-10 giây). Cần tinh chỉnh mô hình Local (Local LLMs) chuyên biệt cho Tool Calling để chạy trực tiếp, giảm trễ mạng.
-    \item \textbf{Học tăng cường (RLHF):} Tương lai cần bổ sung khả năng học từ phản hồi của khách hàng để Tác tử có thể đàm phán giá cả (Price Negotiation) linh hoạt.
+    \item \textbf{Độ trễ (Latency):} Mục tiêu NFR-01 là dưới 1.5 giây, trong khi thời gian sinh phản hồi 5--10 giây được ghi nhận trong quá trình phát triển. Số liệu này chưa có quy trình đo chuẩn hóa nên chưa thể so sánh định lượng; hiện chưa có cơ sở tuyên bố hệ thống đạt mục tiêu. Cần đo end-to-end theo phân vị và tối ưu số lượt gọi mô hình.
+    \item \textbf{Tích hợp dữ liệu:} Bản hiện thực công cụ tra cứu và giữ chỗ hiện dùng bộ dữ liệu trong bộ nhớ. Cần tích hợp và kiểm thử giao dịch với PostgreSQL thực tế trước khi khẳng định ACID ở môi trường production.
+    \item \textbf{Embedding và đánh giá truy xuất:} Repository chưa cố định model embedding hoặc số chiều vector. Cần chốt cấu hình khớp Qdrant và đo NDCG@10/MRR trên tập truy vấn gán nhãn.
+    \item \textbf{Đánh giá mở rộng:} Chưa có benchmark tải, kết quả RAGAS hoặc kiểm thử đồng thời nhiều tiến trình; các chỉ số này là công việc tiếp theo.
+    \item \textbf{Học tăng cường (RLHF):} Tương lai có thể nghiên cứu sử dụng phản hồi của khách hàng để cải thiện chất lượng tư vấn; việc đàm phán giá chỉ nên triển khai khi có chính sách nghiệp vụ và dữ liệu được xác thực.
 \end{itemize}

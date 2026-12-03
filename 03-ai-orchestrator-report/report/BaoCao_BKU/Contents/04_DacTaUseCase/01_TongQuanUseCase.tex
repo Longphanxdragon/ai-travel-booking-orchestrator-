@@ -42,8 +42,9 @@ Toàn bộ các ca sử dụng của hệ thống được phân rã thành 5 ph
     \item \textit{Phân nhóm Thông báo Tin nhắn \& Bánh đà Dữ liệu (ChatOps \& Data Flywheel)}: UC-06, UC-07.
 \end{enumerate}
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     scale=0.88, every node/.style={transform shape},
     font=\small\sffamily,
@@ -90,12 +91,15 @@ Toàn bộ các ca sử dụng của hệ thống được phân rã thành 5 ph
 \draw[thick] (ext) -- (uc5);
 
 % Include & Extend relationships
-\draw[->, >=stealth, dashed, thick] (uc4) -- node[right, font=\scriptsize] {$\ll include \gg$} (uc2);
-\draw[->, >=stealth, dashed, thick] (uc4) -- node[right, font=\scriptsize] {$\ll include \gg$} (uc3);
-\draw[->, >=stealth, dashed, thick] (uc5) -- node[right, font=\scriptsize] {$\ll trigger \gg$} (uc6);
-\draw[->, >=stealth, dotted, thick] (uc1) to[bend right=40] node[left, font=\scriptsize] {$\ll async \gg$} (uc7);
+\draw[->, >=stealth, dashed, thick] (uc4.east) -- ++(1.3,0) |- (uc2.east);
+\node[anchor=west, font=\scriptsize, fill=white, inner sep=1pt] at (7.05,-2.9) {\texttt{<<include>>}};
+\draw[->, >=stealth, dashed, thick] (uc4.east) -- ++(0.65,0) |- (uc3.east);
+\node[anchor=west, font=\scriptsize, fill=white, inner sep=1pt] at (6.85,-3.75) {\texttt{<<include>>}};
+\draw[->, >=stealth, dashed, thick] (uc5) -- node[right, xshift=2cm, font=\scriptsize, fill=white, inner sep=1pt] {\texttt{<<trigger>>}} (uc6);
+\draw[->, >=stealth, dotted, thick] (uc1) to[bend right=40] node[left, font=\scriptsize, fill=white, inner sep=1pt] {\texttt{<<async>>}} (uc7);
 
 \end{tikzpicture}
+}
 \caption{Sơ đồ Ca Sử dụng Tổng thể của Nền tảng AI Travel Booking Orchestrator}
 \label{fig:use_case_diagram}
 \end{figure}

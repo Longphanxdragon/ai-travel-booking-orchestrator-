@@ -27,8 +27,10 @@ Hàm $f_i$ thực thi câu truy vấn SQL tất định vào cơ sở dữ liệ
 \end{equation}
 Câu trả lời cuối cùng được suy diễn có điều kiện dựa trên dữ liệu thật (Grounding):
 \begin{equation}
-P(y | q, \text{Output}_{\text{real}}; \Theta) \implies \text{Tỷ lệ Ảo giác } \mathcal{H} \equiv 0.0\%
+\text{Grounding on } \text{Output}_{\text{real}}
+\implies \text{giảm rủi ro khẳng định tồn kho không có căn cứ}
 \end{equation}
+Điều này không chứng minh tỷ lệ ảo giác bằng không; chất lượng đầu ra còn phụ thuộc vào tính đúng đắn, độ mới và tính đầy đủ của dữ liệu, cũng như cách xử lý lỗi công cụ.
 
 \subsubsection{Thuật toán Khóa Bi quan (Pessimistic Locking Algorithm)}
 Để bảo đảm tính nguyên tử và chống tranh chấp tài nguyên đồng thời khi hàng trăm người dùng cùng hỏi và giữ phòng/ghế cuối cùng, hệ thống áp dụng giải thuật giao dịch khóa bi quan:
@@ -73,8 +75,10 @@ Trong đó hàm nghịch đảo tần suất văn bản (Inverse Document Freque
 \begin{equation}
 \text{IDF}(q_i) = \ln \left( \frac{N - n(q_i) + 0.5}{n(q_i) + 0.5} + 1 \right)
 \end{equation}
-- Hệ số $k_1 = 1.5$: Điều chỉnh độ bão hòa tần suất từ trong tài liệu. \\
-- Hệ số $b = 0.75$: Chuẩn hóa theo độ dài tài liệu so với độ dài trung bình $\text{avgdl}$.
+\begin{itemize}
+    \item Hệ số $k_1 = 1.5$: Điều chỉnh độ bão hòa tần suất từ trong tài liệu.
+    \item Hệ số $b = 0.75$: Chuẩn hóa theo độ dài tài liệu so với độ dài trung bình $\text{avgdl}$.
+\end{itemize}
 
 Đối với không gian ngữ nghĩa dày đặc, độ tương đồng ngữ nghĩa được đo bởi Cosine:
 \begin{equation}
@@ -87,13 +91,15 @@ Vì $\text{Score}_{\text{BM25}} \in [0, +\infty)$ và $\text{Sim}_{\text{dense}}
 \begin{equation}
 \text{RRF\_Score}(d \in \mathcal{D}) = \sum_{m \in \{\text{BM25}, \text{Dense}\}} \frac{1}{k + r_m(d)}
 \end{equation}
-- $r_m(d) \in \{1, 2, \dots, K\}$ là vị trí thứ hạng của tài liệu $d$ trong danh sách trả về của phương pháp tìm kiếm $m$. Nếu $d$ không nằm trong top-$K$, gán $r_m(d) = \infty$. \\
-- $k = 60$ là hằng số làm mịn tối ưu hóa thực nghiệm theo nghiên cứu của Cormack et al.
+\begin{itemize}
+    \item $r_m(d) \in \{1, 2, \dots, K\}$ là vị trí thứ hạng của tài liệu $d$ trong danh sách trả về của phương pháp tìm kiếm $m$. Nếu $d$ không nằm trong top-$K$, gán $r_m(d) = \infty$.
+    \item $k = 60$ là hằng số làm mịn được sử dụng trong ví dụ này theo nghiên cứu của Cormack et al.
+\end{itemize}
 
 \subsubsection{Minh chứng Thực nghiệm Giải quyết Điểm sụp đổ Keyword Mismatch}
 Xét ví dụ thực tế khi khách hàng truy vấn: \textit{"Chính sách phòng Deluxe Ocean View"}:
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{4.2cm}|c|c|p{4.5cm}|c|}
@@ -130,12 +136,22 @@ $\Delta T \leftarrow H_{\text{chk}} - H_{\text{arr}}$\;
 \BlankLine
 \eIf{$\Delta T > 3.0$}{
     $\text{is\_conflict} \leftarrow \text{TRUE}$\;
-    $\text{recommendation} \leftarrow \text{Format}("Xe đến lúc \%s nhưng giờ nhận phòng là \%s (Chờ \%d tiếng). Khách sạn hỗ trợ nhận phòng sớm phụ thu \%s đ hoặc giữ hành lý miễn phí tại quầy lễ tân.", B.T_{\text{arr}}, H.T_{\text{checkin}}, \Delta T, \text{Fee}_{\text{early}})$\;
+    $\begin{aligned}
+    \text{recommendation} \leftarrow \operatorname{Format}(&
+    \text{"Xe đến lúc \%s nhưng giờ nhận phòng là \%s"}\\
+    &\text{"(Chờ \%d tiếng). Khách sạn hỗ trợ nhận phòng sớm phụ thu \%s đ"}\\
+    &\text{"hoặc giữ hành lý miễn phí tại quầy lễ tân."},\\
+    &B.T_{\text{arr}}, H.T_{\text{checkin}}, \Delta T, \text{Fee}_{\text{early}})
+    \end{aligned}$\;
 }{
     $\text{is\_conflict} \leftarrow \text{FALSE}$\;
     $\text{recommendation} \leftarrow \text{"Lịch trình di chuyển và lưu trú khớp hoàn hảo."}$\;
 }
-\Return{$\text{CrossDomainMatchResult}(B.\text{Operator}, B.T_{\text{arr}}, H.\text{Name}, H.T_{\text{checkin}}, \Delta T, \text{is\_conflict}, \text{recommendation})$}\;
+\Return{$\begin{aligned}
+\text{CrossDomainMatchResult}(&B.\text{Operator}, B.T_{\text{arr}},\\
+&H.\text{Name}, H.T_{\text{checkin}}, \Delta T,\\
+&\text{is\_conflict}, \text{recommendation})
+\end{aligned}$}\;
 \caption{Thuật toán Đánh giá Ràng buộc Thời gian Chéo (Cross-Domain Temporal CSP)}
 \label{algo:csp_solver}
 \end{algorithm}

@@ -1,12 +1,28 @@
-\subsection{Hiện thực Hybrid Search \& RRF}
-\begin{lstlisting}[language=Python, title=Truy vấn Hybrid Search với Qdrant]
-prefetch_dense = Prefetch(query=dense_vec, using="dense_embedding", limit=10)
-prefetch_sparse = Prefetch(query=Query(**sparse_vec), using="sparse_bm25", limit=10)
+\section{Hiện thực Hybrid Search \& RRF}
+\begin{lstlisting}[language=Python, caption={Gộp hạng BM25 và dense vector trong bộ nhớ}]
+bm25_ranked = self.rank_bm25(query)
+dense_ranked = self.rank_dense(query)
 
-results = qdrant.query_points(
-    collection_name="travel_docs",
-    prefetch=[prefetch_dense, prefetch_sparse],
-    query=Query(fusion="rrf"), # Giai thuat Reciprocal Rank Fusion
-    limit=5,
-)
+bm25_rank_map = {
+    doc_idx: rank_pos + 1
+    for rank_pos, (doc_idx, _) in enumerate(bm25_ranked)
+}
+bm25_score_map = dict(bm25_ranked)
+dense_rank_map = {
+    doc_idx: rank_pos + 1
+    for rank_pos, (doc_idx, _) in enumerate(dense_ranked)
+}
+
+for doc_idx in range(len(self.corpus)):
+    r_bm25 = bm25_rank_map[doc_idx]
+    r_dense = dense_rank_map[doc_idx]
+    bm25_contrib = (
+        1.0 / (self.rrf_k + r_bm25)
+        if bm25_score_map[doc_idx] > 0
+        else 1.0 / (self.rrf_k + len(self.corpus) + 50)
+    )
+    dense_contrib = 1.0 / (self.rrf_k + r_dense)
+    score = bm25_contrib + dense_contrib
 \end{lstlisting}
+
+Đây là trích đoạn của bộ tìm kiếm hiện tại trong bộ nhớ. Nhánh dense dùng vector projector tất định 64 chiều dựa trên trục khái niệm và character trigram; ví dụ Qdrant ở Chương 5 là kiến trúc đích, chưa được gọi bởi đoạn mã này.

@@ -1,12 +1,10 @@
-\subsection{Hiện thực Tool Calling bằng Pydantic}
-\begin{lstlisting}[language=Python, title=Định nghĩa Tool bằng Pydantic]
-class BusSearchInput(BaseModel):
-    route_code: str = Field(..., description="Ma tuyen duong, vd: SG-DL")
-    date: str = Field(..., description="Ngay khoi hanh YYYY-MM-DD")
+\section{Hiện thực các công cụ tra cứu}
+\begin{lstlisting}[language=Python, caption={Công cụ truy vấn tồn kho xe và phòng}]
+def search_bus_trips_tool(criteria: BusSearchCriteria) -> List[Dict[str, Any]]:
+    return db_engine.query_bus(criteria)
 
-@tool(args_schema=BusSearchInput)
-async def check_bus_availability(route_code: str, date: str) -> str:
-    """Truy van CSDL PostgreSQL thoi gian thuc"""
-    # Logic SQL query...
-    return json.dumps({"seats": 10})
+def search_hotel_rooms_tool(criteria: HotelSearchCriteria) -> List[Dict[str, Any]]:
+    return db_engine.query_hotels(criteria)
 \end{lstlisting}
+
+Các hàm trên gọi bộ quản lý tồn kho trong bộ nhớ của bản hiện thực hiện tại; chúng chưa thực thi truy vấn PostgreSQL trực tiếp. Lược đồ PostgreSQL được trình bày như hợp đồng dữ liệu đích tại Chương 5 và Phụ lục A.

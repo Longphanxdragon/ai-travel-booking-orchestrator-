@@ -12,7 +12,22 @@ Kiến trúc sinh tăng cường truy xuất truyền thống (Naive Retrieval-A
 
 \begin{figure}[htbp]
 \centering
-\fbox{\textbf{Sơ đồ luồng Naive RAG và Điểm nghẽn khi gặp Dữ liệu Tồn kho Thời gian thực}}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    font=\small\sffamily,
+    stage/.style={draw, rounded corners=3pt, thick, align=center,
+        text width=4.2cm, minimum height=1.4cm, fill=blue!8},
+    arrow/.style={->, >=stealth, thick}
+]
+\node[stage] (index) {\textbf{1. Lập chỉ mục}\\Dữ liệu được nhúng và lưu trong Vector DB};
+\node[stage, right=1.2cm of index, fill=orange!12] (retrieve)
+    {\textbf{2. Truy xuất}\\Tìm các vector gần nhất với câu hỏi};
+\node[stage, right=1.2cm of retrieve, fill=green!10] (generate)
+    {\textbf{3. Tạo sinh}\\LLM trả lời dựa trên ngữ cảnh truy xuất};
+\draw[arrow] (index) -- (retrieve);
+\draw[arrow] (retrieve) -- (generate);
+\end{tikzpicture}%
+}
 \caption{Giới hạn của Naive RAG: Dữ liệu vector DB không bắt kịp biến động tồn kho theo từng giây.}
 \label{fig:naive_rag_limit}
 \end{figure}

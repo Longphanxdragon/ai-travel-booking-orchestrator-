@@ -1,7 +1,8 @@
-\subsection{Nền tảng công nghệ}
+\section{Nền tảng công nghệ}
 \begin{itemize}
-    \item \textbf{AI Framework:} LangChain và LangGraph để xây dựng Đồ thị Đa tác tử.
-    \item \textbf{Validation:} Pydantic v2 để định nghĩa nghiêm ngặt cấu trúc JSON của Tools.
-    \item \textbf{LLM:} gemini-1.5-flash hoặc gpt-4o-mini với năng lực Tool Calling.
-    \item \textbf{Cơ sở dữ liệu:} Qdrant (Vector) và PostgreSQL (SQL).
+    \item \textbf{API và hợp đồng dữ liệu:} Python, FastAPI và Pydantic v2.
+    \item \textbf{Điều phối:} Luồng Python tất định với các bước router, agent chuyên gia, kiểm tra ràng buộc và tổng hợp phản hồi.
+    \item \textbf{Tìm kiếm:} BM25 cùng dense vector projector tất định 64 chiều, xếp hạng trong bộ nhớ.
+    \item \textbf{Dữ liệu tồn kho:} Bộ dữ liệu mẫu trong bộ nhớ; DDL PostgreSQL và Qdrant là kiến trúc đích, chưa được kết nối trong luồng kiểm thử hiện tại.
+    \item \textbf{LLM:} Chưa có nhà cung cấp hoặc model LLM cụ thể được gọi trong luồng hiện thực và kiểm thử đang mô tả.
 \end{itemize}

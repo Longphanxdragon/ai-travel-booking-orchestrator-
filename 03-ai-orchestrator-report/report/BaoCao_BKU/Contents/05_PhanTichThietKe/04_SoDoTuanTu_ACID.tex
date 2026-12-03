@@ -8,8 +8,9 @@
 
 Khi khách hàng gửi yêu cầu phức tạp chứa cả hai dịch vụ xe và phòng, luồng thông điệp được thực thi qua các bước sau:
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     scale=0.88, every node/.style={transform shape},
     font=\scriptsize\sffamily,
@@ -39,27 +40,28 @@ Khi khách hàng gửi yêu cầu phức tạp chứa cả hai dịch vụ xe v�
 \draw[lifeline] (db) -- ++(0,-7.5);
 
 % Các thông điệp tuần tự
-\draw[msg] (usr.south) ++(0,-0.4) -- node[above] {1. POST /chat (Combo Sài Gòn - Đà Lạt)} ++(2.4,0);
-\draw[msg] (gw.south) ++(0,-0.8) -- node[above] {2. Validate HMAC \& Anonymize} ++(2.4,0);
-\draw[msg] (pii.south) ++(0,-1.2) -- node[above] {3. Cleaned Query} ++(2.4,0);
+\draw[msg] (usr.south) ++(0,-0.4) -- node[above] {1. POST /chat (Combo)} ++(2.4,0);
+\draw[msg] (gw.south) ++(0,-0.8) -- node[above] {2. Validate HMAC + PII} ++(2.4,0);
+\draw[msg] (pii.south) ++(0,-1.2) -- node[above] {3. Forward Clean Query} ++(2.4,0);
 
-\draw[msg] (orch.south) ++(0,-1.6) -- node[above] {4. Route: Intent COMBO} ++(2.4,0);
-\draw[msg] (bus.south) ++(0,-2.0) -- node[above] {5. SQL: check\_bus\_trips} ++(4.8,0);
-\draw[ret] (bus.south) ++(0,-2.5) -- node[above] {6. Trả về chuyến 23h, đến 06:15} ++(4.8,0);
+\draw[msg] (orch.south) ++(0,-1.6) -- node[above] {4. Route: COMBO} ++(2.4,0);
+\draw[msg] (bus.south) ++(0,-2.0) -- node[above] {5. Search Bus Trips} ++(4.8,0);
+\draw[ret] (bus.south) ++(0,-2.5) -- node[above] {6. Return Bus (06:15)} ++(4.8,0);
 \draw[ret] (orch.south) ++(0,-3.0) -- node[above] {7. Update State (Arr: 06:15)} ++(2.4,0);
 
 \draw[msg] (orch.south) ++(0,-3.5) -- node[above] {8. Route: Check Room} ++(4.8,0);
-\draw[msg] (hotel.south) ++(0,-4.0) -- node[above] {9. SQL: check\_hotel\_rooms} ++(2.4,0);
-\draw[ret] (hotel.south) ++(0,-4.5) -- node[above] {10. Trả về phòng trống (Checkin 14:00)} ++(2.4,0);
+\draw[msg] (hotel.south) ++(0,-4.0) -- node[above] {9. Search Hotel Rooms} ++(2.4,0);
+\draw[ret] (hotel.south) ++(0,-4.5) -- node[above] {10. Return Room (14:00)} ++(2.4,0);
 
-\draw[ret] (orch.south) ++(0,-5.0) -- node[above] {11. ConstraintSolver: $\Delta T = 7\text{h}45 > 3\text{h}$} ++(4.8,0);
+\draw[ret] (orch.south) ++(0,-5.0) -- node[above] {11. Constraint check: $\Delta T = 7\text{h}45 > 3\text{h}$} ++(4.8,0);
 \draw[msg] (orch.south) ++(0,-5.5) -- node[above] {12. Fetch Early Check-in Policy} ++(4.8,0);
-\draw[ret] (orch.south) ++(0,-6.0) -- node[above] {13. Return Policy (Phụ thu 150K)} ++(4.8,0);
+\draw[ret] (orch.south) ++(0,-6.0) -- node[above] {13. Return Policy (150K)} ++(4.8,0);
 
-\draw[ret] (gw.south) ++(0,-6.5) -- node[above] {14. Synthesize Markdown Response} ++(2.4,0);
-\draw[ret] (usr.south) ++(0,-7.0) -- node[above] {15. JSON Response ($< 1.2$s): Đã khớp lịch trình \& cảnh báo lệch giờ} ++(2.4,0);
+\draw[ret] (gw.south) ++(0,-6.5) -- node[above] {14. Build Markdown Reply} ++(2.4,0);
+\draw[ret] (usr.south) ++(0,-7.0) -- node[above] {15. Reply JSON + gap warning} ++(2.4,0);
 
 \end{tikzpicture}
+}
 \caption{Sơ đồ Tuần tự Luồng Suy luận Đa Tác tử (Multi-Agent CoT Sequence)}
 \label{fig:seq_multi_agent}
 \end{figure}
@@ -69,8 +71,9 @@ Khi khách hàng gửi yêu cầu phức tạp chứa cả hai dịch vụ xe v�
 
 Khi khách hàng bấm nút hoặc yêu cầu giữ chỗ (Hold Reservation), hệ thống tuyệt đối không thực hiện ghi nhận tùy tiện mà kích hoạt quy trình giao dịch khóa bi quan nghiêm ngặt:
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     scale=0.88, every node/.style={transform shape},
     font=\scriptsize\sffamily,
@@ -87,29 +90,31 @@ Khi khách hàng bấm nút hoặc yêu cầu giữ chỗ (Hold Reservation), h�
 \node[entity, right=2.0cm of pg] (db_row) {Dòng bảng \texttt{bus\_trips}};
 
 % Đường sinh mệnh
-\draw[lifeline] (usr) -- ++(0,-7.0);
-\draw[lifeline] (worker) -- ++(0,-7.0);
-\draw[lifeline] (pg) -- ++(0,-7.0);
-\draw[lifeline] (db_row) -- ++(0,-7.0);
+\draw[lifeline] (usr) -- ++(0,-7.8);
+\draw[lifeline] (worker) -- ++(0,-7.8);
+\draw[lifeline] (pg) -- ++(0,-7.8);
+\draw[lifeline] (db_row) -- ++(0,-7.8);
 
 % Luồng thông điệp
-\draw[msg] (usr.south) ++(0,-0.4) -- node[above] {1. Yêu cầu giữ 2 ghế chuyến BUS-SG-DL-2300} ++(2.8,0);
-\draw[msg] (worker.south) ++(0,-0.9) -- node[above] {2. \texttt{BEGIN TRANSACTION (READ COMMITTED)}} ++(3.0,0);
-\draw[msg] (worker.south) ++(0,-1.5) -- node[above] {3. \texttt{SELECT ... FOR UPDATE}} ++(3.0,0);
+\draw[msg] (usr.south) ++(0,-0.4) -- node[above] {1. Request 2 seats} ++(2.8,0);
+\draw[msg] (worker.south) ++(0,-1.0) -- node[above] {2. \texttt{BEGIN (READ COMMITTED)}} ++(3.0,0);
+\draw[msg] (worker.south) ++(0,-1.7) -- node[above] {3. \texttt{SELECT ... FOR UPDATE}} ++(3.0,0);
 
-\draw[msg] (pg.south) ++(0,-2.0) -- node[above] {4. Đặt Khóa độc quyền (Row-level Lock)} ++(3.0,0);
-\draw[ret] (worker.south) ++(0,-2.6) -- node[above] {5. Trả về: \texttt{available\_seats = 4}} ++(3.0,0);
+\draw[msg] (pg.south) ++(0,-2.4) -- node[above] {4. Acquire row lock} ++(3.0,0);
+\draw[ret] (worker.south) ++(0,-3.1) -- node[above] {5. Return: \texttt{available\_seats = 4}} ++(3.0,0);
 
-\draw[msg] (worker.south) ++(0,-3.2) -- node[above] {6. Kiểm tra: $4 \ge 2 \implies$ Thỏa mãn tồn kho} (worker.south) ++(0,-3.5);
+\draw[msg] (worker.south) ++(0,-3.8) -- ++(0.25,0)
+    node[right, above, align=left, font=\tiny] {6. Check: $4 \ge 2$ (in stock)};
 
-\draw[msg] (worker.south) ++(0,-4.0) -- node[above] {7. \texttt{UPDATE bus\_trips SET seats = 2}} ++(3.0,0);
-\draw[msg] (worker.south) ++(0,-4.6) -- node[above] {8. \texttt{INSERT INTO reservations (TTL = 15m)}} ++(3.0,0);
-\draw[msg] (worker.south) ++(0,-5.2) -- node[above] {9. \texttt{COMMIT TRANSACTION}} ++(3.0,0);
+\draw[msg] (worker.south) ++(0,-4.5) -- node[above] {7. \texttt{UPDATE bus\_trips}} ++(3.0,0);
+\draw[msg] (worker.south) ++(0,-5.2) -- node[above] {8. \texttt{INSERT reservation (TTL 15m)}} ++(3.0,0);
+\draw[msg] (worker.south) ++(0,-5.9) -- node[above] {9. \texttt{COMMIT}} ++(3.0,0);
 
-\draw[msg] (pg.south) ++(0,-5.7) -- node[above] {10. Giải phóng khóa dòng (Unlock)} ++(3.0,0);
-\draw[ret] (usr.south) ++(0,-6.3) -- node[above] {11. Mã giữ chỗ \texttt{RES-8899} (Đếm ngược 15:00)} ++(2.8,0);
+\draw[msg] (pg.south) ++(0,-6.6) -- node[above] {10. Release row lock} ++(3.0,0);
+\draw[ret] (usr.south) ++(0,-7.3) -- node[above] {11. Return reservation (15m)} ++(2.8,0);
 
 \end{tikzpicture}
+}
 \caption{Sơ đồ Tuần tự Giao dịch ACID Khóa Bi quan (Pessimistic Locking Reservation)}
 \label{fig:seq_acid_reservation}
 \end{figure}

@@ -6,7 +6,7 @@
 \subsection{UC-04: Điều phối Đa Tác tử Tự động Giải quyết Ràng buộc Lệch giờ (CSP Combo)}
 \label{subsec:spec_uc04}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
@@ -29,11 +29,11 @@
         \item Hotel Agent gọi công cụ tìm phòng cho phép chó cưng $\rightarrow$ Trả về Homestay Thung Lũng Mây, giờ nhận phòng tiêu chuẩn $T_{\text{checkin}} = \text{14:00}$.
     \end{itemize}
     \item Module \texttt{ConstraintSolver} tính toán độ lệch thời gian:
-    $\Delta T = 14:00 - 06:15 = 7\text{ giờ } 45\text{ phút} > 3.0\text{ giờ} \implies \mathbb{I}_{\text{conflict}} = 1$
+    $\Delta T = 14{:}00 - 06{:}15 = 7\text{ giờ } 45\text{ phút} > 3.0\text{ giờ} \implies \mathbb{I}_{\text{conflict}} = 1$
     \item Phát hiện xung đột (Khách phải chờ gần 8 tiếng ngoài đường), Orchestrator điều hướng luồng suy luận sang nút \texttt{CONFLICT\_RESOLVER}.
     \item Tác tử gọi Qdrant Hybrid Search trích xuất chính sách nhận phòng sớm: \textit{"Hỗ trợ nhận phòng sớm từ 06:00 với phụ phí 150.000 VNĐ hoặc giữ hành lý miễn phí tại quầy lễ tân"}.
     \item Orchestrator tổng hợp toàn bộ giải pháp thành câu trả lời hoàn chỉnh kèm cảnh báo lịch trình thông minh:
-    \textit{"[CẢNH BÁO] Lưu ý lịch trình: Xe đến lúc 06:15 nhưng giờ nhận phòng là 14:00 (Chờ 8 tiếng). Khách sạn hỗ trợ nhận phòng sớm phụ thu 150.000đ hoặc giữ hành lý miễn phí tại quầy lễ tân."}
+    \textit{"[CẢNH BÁO] Lưu ý lịch trình: Xe đến lúc 06:15 nhưng giờ nhận phòng là 14:00 (chờ khoảng 7 giờ 45 phút). Khách sạn hỗ trợ nhận phòng sớm phụ thu 150.000đ hoặc giữ hành lý miễn phí tại quầy lễ tân."}
 \end{enumerate} \\
 \hline
 \textbf{Luồng ngoại lệ} & 
@@ -49,7 +49,7 @@
 \subsection{UC-05: Khóa Giữ chỗ Tạm thời An toàn với Giao dịch ACID}
 \label{subsec:spec_uc05}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}

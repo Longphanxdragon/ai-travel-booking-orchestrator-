@@ -1,3 +1,14 @@
-\subsection{Kịch bản và Môi trường kiểm thử}
-% [Chờ bổ sung số liệu]
-...
+\section{Kịch bản và môi trường kiểm thử}
+
+Bộ kiểm thử tự động được lưu tại \texttt{02-core-microservices/backend/tests/test\_core\_system.py} và chạy bằng \texttt{pytest tests/test\_core\_system.py}. Các kiểm thử sử dụng dữ liệu mẫu trong bộ nhớ; chúng không phải phép đo tải trên PostgreSQL hoặc môi trường triển khai production.
+
+Các nhóm kịch bản bao gồm:
+\begin{itemize}
+    \item Tương thích các trường Pydantic và ẩn danh hóa số điện thoại, email, CCCD.
+    \item Tra cứu xe đơn miền và xử lý combo xe--khách sạn với tình huống xe đến lúc 06{:}15, giờ nhận phòng 14{:}00.
+    \item Kiểm tra xếp hạng RRF cho mã phòng cụ thể và truy xuất đồng nghĩa.
+    \item Giữ chỗ khi tồn kho đủ và từ chối yêu cầu vượt tồn kho.
+    \item Kiểm tra guardrails, circuit breaker, rate limiter và luồng API/telemetry.
+\end{itemize}
+
+Không có tập benchmark tải, phép đo phân vị độ trễ hoặc đánh giá RAGAS được cung cấp trong phiên bản này. Vì vậy, kết quả dưới đây chỉ phản ánh các ca kiểm thử chức năng đã triển khai.

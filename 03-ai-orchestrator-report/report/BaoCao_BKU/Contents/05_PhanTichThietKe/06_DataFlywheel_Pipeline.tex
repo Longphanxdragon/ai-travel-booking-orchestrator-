@@ -6,10 +6,11 @@ Một trong những đóng góp mang tính chiến lược thương mại cao nh
 \subsection{Nguyên lý Xử lý Bất đồng bộ Không phong tỏa (Non-blocking Async ETL)}
 \label{subsec:async_etl}
 
-Để bảo đảm yêu cầu phi chức năng về độ trễ phản hồi ($T_{\text{latency}} < 1.5$s), toàn bộ quy trình làm sạch rác, trích xuất thực thể và nạp vào hồ dữ liệu (Data Lake) được tách rời hoàn toàn khỏi luồng phản hồi trực tiếp:
+Để đáp ứng mục tiêu độ trễ phản hồi NFR-01, toàn bộ quy trình làm sạch rác, trích xuất thực thể và nạp vào hồ dữ liệu (Data Lake) được tách rời khỏi luồng phản hồi trực tiếp; độ trễ thực tế cần được xác nhận bằng benchmark end-to-end:
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     scale=0.9, every node/.style={transform shape},
     font=\small\sffamily,
@@ -18,13 +19,14 @@ Một trong những đóng góp mang tính chiến lược thương mại cao nh
 ]
 
 \node[box, fill=blue!10] (req) {\textbf{Tin nhắn từ Khách hàng}};
-\node[box, fill=orange!15, right=1.5cm of req, yshift=0.9cm] (fast_path) {\textbf{Luồng Chính (Direct Response)}\\Orchestrator $\rightarrow$ Tool Call $\rightarrow$ ChatResponse\\(\textbf{Thời gian: $< 1.200$ ms})};
-\node[box, fill=green!15, right=1.5cm of req, yshift=-0.9cm] (async_path) {\textbf{Luồng Ngầm (BackgroundTasks)}\\PII Cleaner $\rightarrow$ Intent Extractor $\rightarrow$ Intent Lake\\(\textbf{Ảnh hưởng độ trễ: $0.0$ ms})};
+\node[box, fill=orange!15, right=1.5cm of req, yshift=0.9cm] (fast_path) {\textbf{Luồng Chính (Direct Response)}\\Orchestrator $\rightarrow$ Tool Call $\rightarrow$ ChatResponse\\(Độ trễ mục tiêu theo NFR-01)};
+\node[box, fill=green!15, right=1.5cm of req, yshift=-0.9cm] (async_path) {\textbf{Luồng Ngầm (BackgroundTasks)}\\PII Cleaner $\rightarrow$ Intent Extractor $\rightarrow$ Intent Lake\\(Không chặn luồng phản hồi)};
 
 \draw[arrow] (req) |- (fast_path);
 \draw[arrow, dotted, thick] (req) |- (async_path);
 
 \end{tikzpicture}
+}
 \caption{Mô hình Phân ly Luồng Xử lý Bất đồng bộ Bảo đảm Độ trễ}
 \label{fig:async_etl_flywheel}
 \end{figure}

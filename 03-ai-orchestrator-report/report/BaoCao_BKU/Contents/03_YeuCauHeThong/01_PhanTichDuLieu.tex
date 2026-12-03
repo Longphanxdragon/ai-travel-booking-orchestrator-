@@ -18,7 +18,7 @@ Khi khách hàng gửi câu hỏi mang tính định danh chính xác:
 \begin{center}
 \textit{"Cho tôi kiểm tra phòng FAM-OC-99 và nhà xe Điền Linh còn chạy tối mai không?"}
 \end{center}
-Nếu hệ thống áp dụng cơ chế Vector Search truyền thống (Naive Semantic Search), truy vấn được mã hóa thành vector nhúng dày đặc $\mathbf{e}_q \in \mathbb{R}^d$ thông qua mô hình Transformer (ví dụ: \texttt{text-embedding-3-small} hoặc \texttt{bge-m3}). Khoảng cách ngữ nghĩa giữa truy vấn $q$ và văn bản tài liệu $d$ được đo bằng độ tương đồng Cosine:
+Nếu hệ thống áp dụng cơ chế Vector Search truyền thống (Naive Semantic Search), truy vấn được mã hóa thành vector nhúng dày đặc $\mathbf{e}_q \in \mathbb{R}^d$ thông qua một mô hình Transformer. Tên mô hình và số chiều cần được xác nhận theo cấu hình triển khai; mã nguồn hiện tại chưa cố định một embedding model cụ thể. Khoảng cách ngữ nghĩa giữa truy vấn $q$ và văn bản tài liệu $d$ được đo bằng độ tương đồng Cosine:
 \begin{equation}
 \text{Sim}_{\text{dense}}(q, d) = \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{\|\mathbf{e}_q\| \|\mathbf{e}_d\|}
 \end{equation}
@@ -27,7 +27,7 @@ Do các mã định danh như \texttt{FAM-OC-99} là các từ hiếm (Out-of-Vo
 \begin{equation}
 \text{Sim}_{\text{dense}}(q, d_{\texttt{FAM-OC-99}}) \approx \text{Sim}_{\text{dense}}(q, d_{\texttt{STD-OC-01}})
 \end{equation}
-Hiện tượng này dẫn đến sai số nghiêm trọng (Keyword Mismatch): Hệ thống trả về chính sách của phòng Tiêu chuẩn (Standard) thay vì phòng Gia đình (Family), gây ra tỷ lệ thông tin sai lệch vượt ngưỡng $35\%$ trong thực nghiệm. Do đó, yêu cầu bắt buộc đặt ra là phải tích hợp mô hình tìm kiếm từ vựng thưa (Sparse Lexical Search -- BM25) để bảo toàn giá trị thông tin của các định danh duy nhất.
+Hiện tượng này có thể dẫn đến sai lệch (Keyword Mismatch): Hệ thống có nguy cơ trả về chính sách của phòng Tiêu chuẩn (Standard) thay vì phòng Gia đình (Family). Chưa có phép đo thực nghiệm để định lượng tỷ lệ sai lệch; do đó, yêu cầu thiết kế là tích hợp mô hình tìm kiếm từ vựng thưa (Sparse Lexical Search -- BM25) để bổ sung khả năng đối sánh định danh.
 
 \subsection{Miền Dữ liệu Động (High-Frequency Dynamic State) và Giới hạn của RAG}
 \label{subsec:dynamic_data}

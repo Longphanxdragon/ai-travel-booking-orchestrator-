@@ -6,7 +6,7 @@ Nhóm ca sử dụng này phản ánh trực tiếp yêu cầu thực tiễn c�
 \subsection{UC-06: Thông báo Đơn hàng ChatOps \& Can thiệp Tin nhắn Trực tiếp (Human Takeover)}
 \label{subsec:spec_uc06}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
@@ -30,7 +30,7 @@ Nhóm ca sử dụng này phản ánh trực tiếp yêu cầu thực tiễn c�
     \texttt{[THÔNG BÁO] [ĐƠN ĐẶT MỚI TỪ ZALO/FANPAGE]}\\
     $\bullet$ \textbf{Khách hàng:} Anh Minh (\texttt{0987.654.321})\\
     $\bullet$ \textbf{Lịch trình di chuyển:} Nhà xe Điền Linh, chuyến 23:00 ngày 15/10 (2 vé)\\
-    $\bullet$ \textbf{Lưu trú:} Homestay Thung Lũng Mây, Hạng Bungalow (Nhận lúc 06:15 sáng)\\
+    $\bullet$ \textbf{Lưu trú:} Homestay Thung Lũng Mây, Hạng Bungalow (xe đến lúc 06:15; giờ nhận phòng 14:00)\\
     $\bullet$ \textbf{Trạng thái:} Đã giữ chỗ tạm thời (TTL còn 14:59 phút)\\
     $\bullet$ \textbf{Hành động nhanh:}\\
     \phantom{xxx}[ Bấm gọi khách ngay] \quad [ Xác nhận cọc] \quad [ Vào chat trực tiếp]
@@ -59,7 +59,7 @@ Nếu chủ bấm nút \texttt{[ Vào chat trực tiếp]}:
 \subsection{UC-07: Trích xuất Tri thức Tinh khiết vào Bánh đà Dữ liệu ngầm (Data Flywheel)}
 \label{subsec:spec_uc07}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
@@ -74,7 +74,7 @@ Nếu chủ bấm nút \texttt{[ Vào chat trực tiếp]}:
 \hline
 \textbf{Luồng sự kiện chính} & 
 \begin{enumerate}
-    \item Cổng FastAPI gửi phản hồi HTTP 200 OK kèm payload câu trả lời cho khách hàng (hoàn tất luồng chính trong thời gian $< 1.2$ giây).
+    \item Cổng FastAPI gửi phản hồi HTTP 200 OK kèm payload câu trả lời cho khách hàng; mục tiêu độ trễ được quy định tại NFR-01 và cần được xác nhận bằng benchmark end-to-end.
     \item Cơ chế \texttt{BackgroundTasks} kích hoạt hàm \texttt{background\_etl()} chạy ngầm trên một luồng tách biệt.
     \item Module \texttt{ConversationDataCleaner.extract\_intent()} phân tích toàn bộ văn bản hội thoại đã làm sạch PII.
     \item Trích xuất các thực thể chuẩn hóa:

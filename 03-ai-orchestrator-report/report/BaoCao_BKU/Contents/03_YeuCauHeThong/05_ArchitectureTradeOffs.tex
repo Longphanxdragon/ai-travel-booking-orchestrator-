@@ -3,12 +3,12 @@
 
 Trong kỹ nghệ phần mềm và hệ thống thông minh, không có một giải pháp kỹ thuật nào là tối ưu trên mọi khía cạnh (No Free Lunch Theorem). Mọi quyết định thiết kế kiến trúc đều là kết quả của quá trình cân nhắc và đánh đổi (Trade-off Analysis) giữa các thuộc tính chất lượng phần mềm: Độ trễ (Latency), Tính toàn vẹn (Consistency), Độ chính xác (Accuracy), Độ phức tạp tính toán (Computational Complexity) và Chi phí vận hành (TCO).
 
-Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tính học thuật và thực tiễn sâu sắc, làm cơ sở khoa học thuyết phục Hội đồng phản biện và các chuyên gia công nghệ.
+Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc ở mức định tính. Các tỷ lệ và độ trễ so sánh trong các bản nháp trước không có kết quả benchmark đi kèm nên không được dùng làm kết quả thực nghiệm.
 
 \subsection{Đánh đổi 1: Xử lý Dữ liệu Động (Prompting vs. RAG vs. Function Calling)}
 \label{subsec:tradeoff_dynamic_data}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{3.8cm}|p{3.8cm}|p{4.2cm}|}
@@ -17,9 +17,9 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tí
 \hline
 \textbf{Cơ chế hoạt động} & Nhồi toàn bộ dữ liệu bảng vé xe/phòng vào System Prompt. & Cắt nhỏ dữ liệu bảng nạp vào Vector DB, tìm tương đồng Cosine. & LLM dịch truy vấn thành tham số Pydantic, gọi SQL trực tiếp vào PostgreSQL. \\
 \hline
-\textbf{Tỷ lệ Ảo giác tồn kho} & Rất cao ($> 60\%$), mô hình tự bịa số phòng trống. & Cao ($> 40\%$) do độ trễ cập nhật chỉ mục vector (Data Cutoff). & \textbf{Tuyệt đối 0.0\% (Zero Hallucination)} vì grounding trực tiếp trên dữ liệu thật. \\
+\textbf{Rủi ro sai lệch tồn kho} & Cao nếu mô hình tự suy đoán thay vì truy vấn dữ liệu. & Có thể cao nếu chỉ mục tồn kho đã cũ. & Giảm rủi ro khi truy vấn nguồn dữ liệu hiện hành và kiểm tra kết quả; chưa đo tỷ lệ lỗi. \\
 \hline
-\textbf{Độ tươi của dữ liệu (Data Freshness)} & Cố định tại thời điểm nạp prompt, không thể cập nhật theo giây. & Chậm (vài giây đến vài phút để re-index HNSW). & \textbf{Thời gian thực tính bằng mili-giây (Real-time ACID state).} \\
+\textbf{Độ tươi của dữ liệu (Data Freshness)} & Cố định tại thời điểm nạp prompt. & Phụ thuộc chu kỳ cập nhật chỉ mục. & Truy vấn trực tiếp có thể lấy trạng thái mới nhất; độ trễ chưa được benchmark. \\
 \hline
 \textbf{Tiêu thụ Token \& Chi phí} & Bùng nổ chi phí (Context Window quá tải khi CSDL lớn). & Trung bình (chỉ đưa top-$k$ chunks vào prompt). & \textbf{Tối ưu nhất (Chỉ đưa kết quả JSON của 1-2 dòng SQL khớp vào prompt).} \\
 \hline
@@ -35,7 +35,7 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tí
 \subsection{Đánh đổi 2: Cơ chế Truy xuất Tri thức (Dense vs. Sparse vs. Hybrid RRF)}
 \label{subsec:tradeoff_retrieval}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{3.8cm}|p{3.8cm}|p{4.2cm}|}
@@ -46,7 +46,7 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tí
 \hline
 \textbf{Bắt nét nghĩa ẩn (Semantic Intent)} & \textbf{Rất xuất sắc} (Hiểu "chỗ ngủ giá rẻ" $\approx$ "phòng dorm bình dân"). & Kém (Thất bại nếu không trùng từ khóa chính xác). & \textbf{Rất xuất sắc} (Thừa hưởng toàn bộ sức mạnh của Dense Vector). \\
 \hline
-\textbf{Bắt mã định danh (Exact Match)} & Kém (Dễ nhầm \texttt{FAM-OC-99} với \texttt{STD-OC-01}). & \textbf{Tuyệt đối chính xác} nhờ giá trị IDF cực cao của mã hiếm. & \textbf{Tuyệt đối chính xác} (BM25 đẩy tài liệu lên top 1 ngay lập tức). \\
+\textbf{Bắt mã định danh (Exact Match)} & Có thể nhầm mã có ngữ cảnh gần nhau. & Có lợi thế khi mã định danh được tách token và lập chỉ mục đúng. & Kết hợp xếp hạng từ vựng và ngữ nghĩa; kết quả phụ thuộc vào corpus và cấu hình. \\
 \hline
 \textbf{Độ ổn định điểm số} & Điểm số Cosine phụ thuộc vào mô hình Embedding. & Điểm số BM25 không bị chặn trên ($[0, +\infty)$). & \textbf{Vô cùng ổn định} (Loại bỏ hoàn toàn vấn đề khác biệt không gian phân phối). \\
 \hline
@@ -62,7 +62,7 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tí
 \subsection{Đánh đổi 3: Mô hình Lập luận AI (Single-Agent vs. Multi-Agent StateGraph)}
 \label{subsec:tradeoff_agent_architecture}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{3.8cm}|p{3.8cm}|p{4.2cm}|}
@@ -71,7 +71,7 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tí
 \hline
 \textbf{Cấu trúc điều khiển} & Một prompt duy nhất mang toàn bộ công cụ xe, phòng, chính sách. & Luồng cố định: Agent Xe chạy trước $\rightarrow$ Agent Khách sạn chạy sau. & Đồ thị trạng thái hữu hạn có hướng (DAG), phân nhánh dựa trên điều kiện bảo vệ (Guards). \\
 \hline
-\textbf{Khả năng đàm phán ràng buộc (CSP)} & Kém ($< 35\%$). Quá tải ngữ cảnh (Context Confusion), dễ bỏ sót điều kiện. & Kém. Không thể quay lui (Backtracking) nếu khách sạn hết phòng phù hợp. & \textbf{Xuất sắc ($> 95\%$)}. Có khả năng quay lui, đàm phán nhận phòng sớm hoặc đổi giờ xe. \\
+\textbf{Khả năng đàm phán ràng buộc (CSP)} & Dễ bỏ sót điều kiện nếu mọi nghiệp vụ nằm trong một prompt. & Khó biểu diễn các nhánh xử lý và quay lui. & Có thể biểu diễn nhánh xử lý và kiểm tra ràng buộc; tỷ lệ thành công chưa được benchmark. \\
 \hline
 \textbf{Tính cô lập trách nhiệm (Separation of Concerns)} & Thấp. Mã nguồn prompt phình to, cực kỳ khó bảo trì và debug. & Trung bình. & \textbf{Rất cao}. Từng Agent chuyên biệt (Bus Agent, Hotel Agent) chỉ sở hữu tools của miền mình. \\
 \hline
@@ -87,7 +87,7 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tí
 \subsection{Đánh đổi 4: Kiểm soát Tranh chấp Đồng thời (Pessimistic vs. Optimistic Locking)}
 \label{subsec:tradeoff_concurrency}
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{3.2cm}|p{3.8cm}|p{3.8cm}|p{4.2cm}|}
@@ -96,7 +96,7 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc mang tí
 \hline
 \textbf{Nguyên lý} & Ghi nhận đặt chỗ ngay, đối soát và giải quyết xung đột sau. & Đọc dữ liệu kèm số hiệu phiên bản \texttt{version}. Khi ghi, kiểm tra nếu version thay đổi thì retry. & Khóa dòng độc quyền tại thời điểm đọc: \texttt{SELECT ... FOR UPDATE}. Chặn mọi phiên khác. \\
 \hline
-\textbf{Hậu quả khi tải cao (Flash Sale)} & Nghiêm trọng: Bán khống hàng chục vé cho cùng một chỗ ngồi. & Tỷ lệ Retry bùng nổ, gây nghẽn CPU và làm tăng độ trễ lên hàng chục giây. & \textbf{Tuyệt đối không bán khống}. Các giao dịch xếp hàng tuần tự giải quyết trong vài mili-giây. \\
+\textbf{Hậu quả khi tải cao (Flash Sale)} & Có nguy cơ cập nhật xung đột nếu thiếu cơ chế đồng bộ. & Có thể phải thử lại khi phát hiện xung đột phiên bản. & Khóa hàng có thể tuần tự hóa giao dịch; cần kiểm thử trên cơ sở dữ liệu production để xác nhận hành vi dưới tải. \\
 \hline
 \textbf{Độ phức tạp ứng dụng} & Rất phức tạp (Phải xây dựng luồng hoàn tiền, xin lỗi khách). & Trung bình (Phải thiết kế cơ chế Exponential Backoff Retry). & \textbf{Đơn giản \& Tất định} (Tận dụng sức mạnh nguyên thủy của RDBMS ACID engine). \\
 \hline

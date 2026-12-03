@@ -3,7 +3,7 @@
 \subsection{Hạn chế của Chuỗi Tuần tự (Linear Chains) và Sự cần thiết của StateGraph}
 Các framework phát triển ứng dụng LLM thế hệ đầu (như LangChain Chains cơ bản) tổ chức luồng xử lý theo dạng đường ống tuần tự (Linear DAG: $A \rightarrow B \rightarrow C$). Mô hình này thất bại khi đối mặt với các nghiệp vụ có tính chất lặp lại (Cycles), rẽ nhánh có điều kiện (Conditional Branching), và bảo lưu trạng thái hội thoại phức tạp.
 
-Để giải quyết bài toán đặt Combo du lịch đòi hỏi sự phối hợp giữa hai miền độc lập (Phương tiện và Lưu trú), đề tài sử dụng framework \textbf{LangGraph} dựa trên lý thuyết đồ thị trạng thái hữu hạn (State Machine). 
+Để giải quyết bài toán đặt Combo du lịch đòi hỏi sự phối hợp giữa hai miền độc lập (Phương tiện và Lưu trú), đề tài sử dụng framework \textbf{LangGraph} dựa trên lý thuyết đồ thị trạng thái hữu hạn (State Machine) \cite{langgraph}.
 
 Đồ thị trạng thái được định nghĩa bởi bộ ba:
 \begin{equation}
@@ -28,7 +28,7 @@ Khi xử lý yêu cầu đặt combo du lịch, Tác tử Orchestrator áp dụn
     \item \textbf{Suy luận Bước 2 (Điều phối song song):} Kích hoạt đồng thời \texttt{BusAgent} để tìm chuyến xe Limousine ban đêm và \texttt{HotelAgent} để tìm phòng khách sạn đáp ứng các yêu cầu riêng (ví dụ: cho phép mang thú cưng).
     \item \textbf{Suy luận Bước 3 (Đối khớp Ràng buộc Thời gian):} 
     \begin{equation}
-        \Delta T = T_{checkin} - T_{arrival} = 14:00 - 06:15 = 7.75 \text{ giờ}
+        \Delta T = T_{checkin} - T_{arrival} = 14{:}00 - 06{:}15 = 7.75 \text{ giờ}
     \end{equation}
     Orchestrator so sánh $\Delta T$ với ngưỡng cho phép $\Delta T_{max} = 3$ giờ. Vì $\Delta T > 3$, Orchestrator kích hoạt quy tắc nghiệp vụ rẽ nhánh: tự động tra cứu chính sách nhận phòng sớm (\texttt{early\_checkin\_fee}) và đưa ra cảnh báo đồng bộ cho khách hàng.
     \item \textbf{Suy luận Bước 4 (Tổng hợp phản hồi):} Gộp thông tin phương tiện, thông tin phòng và cảnh báo lịch trình thành một thông điệp thống nhất, thân thiện và mạch lạc.

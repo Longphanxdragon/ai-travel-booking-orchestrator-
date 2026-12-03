@@ -25,6 +25,7 @@
 \usepackage{alltt}
 \usepackage[framemethod=tikz]{mdframed}
 \usepackage{caption,subcaption}
+\usepackage{float}
 
 \usepackage{lastpage}
 \usepackage[lined,boxed,commentsnumbered]{algorithm2e}
@@ -43,6 +44,8 @@
 \usepackage[unicode]{hyperref}
 \hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true} 
 \usepackage{listings}
+\numberwithin{lstlisting}{chapter}
+\renewcommand{\lstlistingname}{Listing}
 
 \newtheorem{theorem}{{\bf Định lý}}
 \newtheorem{property}{{\bf Tính chất}}
@@ -78,7 +81,7 @@
 \thesislayout
 \lstset{
 language=Python,
-basicstyle=\footnotesize\sffamily,
+basicstyle=\ttfamily\footnotesize,
 commentstyle=\ttfamily\color{black},
 numbers=left,
 numberstyle=\ttfamily\color{black}\footnotesize,
@@ -89,11 +92,12 @@ showspaces=false,
 showstringspaces=false,
 showtabs=false,
 frame=single,
+columns=fullflexible,
+keepspaces=true,
 tabsize=2,
 captionpos=b,
 breaklines=true,
-breakatwhitespace=false,
-title=\lstname,
+breakatwhitespace=true,
 escapeinside={},
 keywordstyle={},
 morekeywords={},
@@ -148,9 +152,8 @@ texcl=false
 \everymath{\color{black}}%make in-line maths symbols blue to read/check easily
 
 \sloppy
-\captionsetup[figure]{labelfont={small,bf},textfont={small,it},belowskip=-1pt,aboveskip=-9pt}
-%space remove between caption, figure, and text
-\captionsetup[table]{labelfont={small,bf},textfont={small,it},belowskip=-1pt,aboveskip=7pt}
+\captionsetup[figure]{labelfont={small,bf},textfont={small,it},belowskip=0pt,aboveskip=6pt}
+\captionsetup[table]{labelfont={small,bf},textfont={small,it},belowskip=0pt,aboveskip=7pt}
 \setlength{\floatsep}{5pt plus 2pt minus 2pt}
 \setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
 \setlength{\intextsep}{10pt plus 2pt minus 2pt}
@@ -184,11 +187,12 @@ texcl=false
 \end{tikzpicture}
 
 \begin{center}
-\LARGE \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH} \\
+\LARGE \textbf{ĐẠI HỌC QUỐC GIA}\\
+\LARGE \textbf{THÀNH PHỐ HỒ CHÍ MINH} \\
 \vspace{0.15cm}
 \LARGE \textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA} \\
 \vspace{0.15cm}
-\LARGE \textbf{KHOA KHOA HỌC VÀ KĨ THUẬT MÁY TÍNH}
+\LARGE \textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
 \end{center}
 
 \vspace{0.3cm}
@@ -201,8 +205,9 @@ texcl=false
 
 \begin{center}
 \textbf{\LARGE BÁO CÁO ĐỒ ÁN CHUYÊN NGÀNH} \\[0.4cm]
-{\Large \textbf{NGHIÊN CỨU ỨNG DỤNG HYBRID SEARCH, FUNCTION CALLING}} \\
-{\Large \textbf{VÀ HỆ THỐNG ĐA TÁC TỬ (MULTI-AGENT) TRONG TƯ VẤN}} \\
+{\Large \textbf{NGHIÊN CỨU ỨNG DỤNG HYBRID SEARCH,}} \\
+{\Large \textbf{FUNCTION CALLING VÀ HỆ THỐNG ĐA TÁC TỬ}} \\
+{\Large \textbf{(MULTI-AGENT) TRONG TƯ VẤN}} \\
 {\Large \textbf{ĐẶT LỊCH TRÌNH DU LỊCH THÔNG MINH}} \\[0.5cm]
 {\large \textbf{NGÀNH: KHOA HỌC MÁY TÍNH}}
 \end{center}
@@ -228,6 +233,7 @@ texcl=false
 %\thispagestyle{empty}
 \newpage
 %%%%%%%%%%%%%%%%%INTRO%%%%%%%%%%%%%%%%%%%
+\pagenumbering{roman}
 \input{Intro/LoiCamOn}
 \input{Intro/LoiCamDoan}
 \input{Intro/TomTat}
@@ -238,7 +244,7 @@ texcl=false
 \newpage
 \listoftables
 \newpage
-\setcounter{page}{1}
+\pagenumbering{arabic}
 
 %%%%%%%%%%%%%%%%%CONTENTS%%%%%%%%%%%%%%%%%%%
 \input{Contents/01_GioiThieu/main}

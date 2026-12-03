@@ -27,8 +27,10 @@ Miền giá trị $D$ là tập hợp tất cả các giá trị khả dĩ của
 \begin{equation}
 D = D_{\text{bus}} \times D_{\text{hotel}}
 \end{equation}
-- $D_{\text{bus}} \subset \text{PostgreSQL}(\texttt{bus\_trips})$: Không gian các chuyến xe thực tế còn ghế trống tại ngày khởi hành. \\
-- $D_{\text{hotel}} \subset \text{PostgreSQL}(\texttt{hotel\_rooms})$: Không gian các phòng khách sạn thực tế còn trống tại ngày lưu trú.
+\begin{itemize}
+    \item $D_{\text{bus}} \subset \text{PostgreSQL}(\texttt{bus\_trips})$: Không gian các chuyến xe thực tế còn ghế trống tại ngày khởi hành.
+    \item $D_{\text{hotel}} \subset \text{PostgreSQL}(\texttt{hotel\_rooms})$: Không gian các phòng khách sạn thực tế còn trống tại ngày lưu trú.
+\end{itemize}
 
 \subsubsection{Tập hợp Ràng buộc Hệ thống (Constraints $C$)}
 Tập ràng buộc $C$ được phân tách thành hai lớp: \textbf{Ràng buộc Cứng (Hard Constraints -- $C_{\text{hard}}$)} và \textbf{Ràng buộc Mềm/Logic Lịch trình (Soft Temporal Constraints -- $C_{\text{soft}}$)}.
@@ -74,12 +76,12 @@ Tập ràng buộc $C$ được phân tách thành hai lớp: \textbf{Ràng bu�
     \item \textbf{Yêu cầu của khách hàng:} \textit{"Tối 20/11 cho tôi 1 vé xe giường nằm phòng đôi đi Đà Lạt và 1 phòng khách sạn cho mang theo cún cưng, muốn tới nơi là có phòng nghỉ ngay."}
     \item \textbf{Dữ liệu thực tế bóc tách từ PostgreSQL:}
     \begin{itemize}
-        \item Chuyến xe phù hợp nhất: Điền Linh Limousine khởi hành lúc 23:00, dự kiến đến Đà Lạt lúc $T_{\text{arr}} = \text{06:15 sáng}$.
-        \item Khách sạn phù hợp nhất: Homestay Thung Lũng Mây, cho phép thú cưng, giá 550.000 VNĐ, giờ nhận phòng tiêu chuẩn $T_{\text{checkin}} = \text{14:00 chiều}$.
+        \item Chuyến xe phù hợp nhất: Điền Linh Limousine khởi hành lúc 23{:}00, dự kiến đến Đà Lạt lúc $T_{\text{arr}} = \text{06{:}15 sáng}$.
+        \item Khách sạn phù hợp nhất: Homestay Thung Lũng Mây, cho phép thú cưng, giá 550.000 VNĐ, giờ nhận phòng tiêu chuẩn $T_{\text{checkin}} = \text{14{:}00 chiều}$.
     \end{itemize}
     \item \textbf{Đánh giá CSP:}
     \begin{equation}
-    \Delta T = 14:00 - 06:15 = 7\text{ giờ } 45\text{ phút} > 3.0\text{ giờ} \implies \mathbb{I}_{\text{conflict}} = 1
+    \Delta T = 14{:}00 - 06{:}15 = 7\text{ giờ } 45\text{ phút} > 3.0\text{ giờ} \implies \mathbb{I}_{\text{conflict}} = 1
     \end{equation}
 \end{itemize}
 

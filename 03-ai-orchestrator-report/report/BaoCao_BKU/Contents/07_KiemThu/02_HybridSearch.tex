@@ -1,3 +1,5 @@
-\subsection{Đánh giá Hiệu năng Hybrid Search (Khắc phục Keyword Mismatch)}
-% [Chờ bổ sung số liệu]
-...
+\section{Kiểm thử chức năng Hybrid Search}
+
+Kiểm thử \texttt{test\_hybrid\_search\_rrf\_precision\_over\_dense\_alone} xác nhận tài liệu có mã \texttt{POL-NT-DELUXE-01} đứng đầu kết quả truy vấn chính xác về phòng Deluxe Ocean View. Kiểm thử \texttt{test\_hybrid\_search\_dense\_synonym\_recall} xác nhận truy vấn dùng từ đồng nghĩa có thể trả về thực thể Homestay Thung Lũng Mây.
+
+Đây là kiểm tra các ví dụ xác định trong bộ dữ liệu thử nghiệm, không phải phép đo NDCG@10/MRR trên tập truy vấn độc lập. Các chỉ số đó cần một bộ truy vấn gán nhãn và quy trình đánh giá lặp lại trước khi có thể kết luận về hiệu năng tổng quát.

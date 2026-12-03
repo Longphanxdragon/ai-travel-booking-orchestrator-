@@ -34,7 +34,7 @@ Hệ thống thiết kế mạng lưới tác tử theo \textbf{Kiến trúc Hì
 
 Bảng chuyển trạng thái của StateGraph được đặc tả tường minh như sau:
 
-\begin{table}[h!]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{|p{2.6cm}|p{3.8cm}|p{4.0cm}|p{2.8cm}|}
@@ -83,8 +83,9 @@ Trong các hệ thống Agentic phức tạp, nếu CSDL không trả về kết
 
 Để cụ thể hóa trực quan cơ chế vận hành của mạng lưới tác tử, Sơ đồ Hình~\ref{fig:end_to_end_orchestration_pipeline} mô tả toàn bộ luồng dữ liệu và chuỗi kích hoạt từ thời điểm tiếp nhận câu hỏi của người dùng, qua tầng lọc bảo vệ dữ liệu PII, điều phối phân rã tác vụ song song, giải bài toán thỏa mãn ràng buộc CSP trên không gian thời gian thực, đàm phán chính sách nhận phòng sớm và bắn thông báo phản hồi song kênh (Khách hàng \& Chủ doanh nghiệp).
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
     node distance=0.7cm and 1.2cm,
     font=\footnotesize\sffamily,
@@ -153,6 +154,7 @@ Trong các hệ thống Agentic phức tạp, nếu CSDL không trả về kết
 \draw[arrow] (cond) -- node[right] {\scriptsize Khớp chuẩn} (out_owner);
 
 \end{tikzpicture}
+}
 \caption{Sơ đồ Luồng Xử lý Toàn trình của Hệ thống Điều phối Đa Tác tử (End-to-End Multi-Agent Orchestration \& CSP Resolution Pipeline)}
 \label{fig:end_to_end_orchestration_pipeline}
 \end{figure}

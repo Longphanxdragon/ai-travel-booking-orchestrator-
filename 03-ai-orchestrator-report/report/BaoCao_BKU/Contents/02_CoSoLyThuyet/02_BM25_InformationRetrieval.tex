@@ -3,7 +3,7 @@
 Để giải quyết bài toán sai lệch từ khóa (Keyword Mismatch) đối với dữ liệu văn bản tĩnh (như điều khoản hủy vé, phụ thu trẻ em, tên hãng xe), đề tài áp dụng kỹ thuật \textbf{Tìm kiếm Lai (Hybrid Search)} kết hợp giữa mô hình truy xuất thưa (Sparse Retrieval -- BM25) và truy xuất đặc (Dense Retrieval).
 
 \subsection{Thuật toán Xếp hạng BM25 (Best Matching 25)}
-Thuật toán BM25 là đỉnh cao của hệ thống truy xuất thông tin dựa trên tần suất từ (Term Frequency) và nghịch đảo tần suất tài liệu (Inverse Document Frequency). Đối với một câu truy vấn $Q$ gồm các từ khóa $q_1, q_2, \dots, q_n$ và một tài liệu $D$, điểm số BM25 được tính theo công thức:
+Thuật toán BM25 là một phương pháp truy xuất thông tin dựa trên tần suất từ (Term Frequency) và nghịch đảo tần suất tài liệu (Inverse Document Frequency) \cite{bm25}. Đối với một câu truy vấn $Q$ gồm các từ khóa $q_1, q_2, \dots, q_n$ và một tài liệu $D$, điểm số BM25 được tính theo công thức:
 \begin{equation}
     \text{Score}_{BM25}(D, Q) = \sum_{i=1}^{n} \text{IDF}(q_i) \cdot \frac{f(q_i, D) \cdot (k_1 + 1)}{f(q_i, D) + k_1 \cdot \left(1 - b + b \cdot \frac{|D|}{\text{avgdl}}\right)}
 \end{equation}
@@ -25,7 +25,7 @@ Nhờ thuật toán BM25, khi người dùng hỏi các từ khóa mang tính đ
 \subsection{Thuật toán Gộp hạng Tương hỗ (Reciprocal Rank Fusion -- RRF)}
 Sau khi thực hiện song song hai bộ tìm kiếm: bộ tìm kiếm BM25 (cho ra danh sách thứ hạng $R_{sparse}$) và bộ tìm kiếm Dense Vector (cho ra danh sách thứ hạng $R_{dense}$), một thách thức lớn xuất hiện: \textbf{Điểm số của BM25 (dải giá trị không giới hạn) và điểm số Cosine (dải giá trị từ -1 đến 1) không cùng thang đo (Different Scales)}.
 
-Nếu cộng trực tiếp hai điểm số này, kết quả sẽ bị lệch nghiêm trọng về một phía. Để giải quyết triệt để vấn đề này, đề tài áp dụng thuật toán \textbf{Reciprocal Rank Fusion (RRF)} do Cormack và cộng sự đề xuất. RRF không sử dụng điểm số thô mà chỉ dựa vào \textbf{Thứ hạng (Rank)} của tài liệu trong từng danh sách:
+Nếu cộng trực tiếp hai điểm số này, kết quả sẽ bị lệch nghiêm trọng về một phía. Để giải quyết vấn đề này, đề tài áp dụng thuật toán \textbf{Reciprocal Rank Fusion (RRF)} do Cormack và cộng sự đề xuất \cite{rrf}. RRF không sử dụng điểm số thô mà chỉ dựa vào \textbf{Thứ hạng (Rank)} của tài liệu trong từng danh sách:
 \begin{equation}
     \text{RRF\_Score}(d \in D) = \sum_{m \in M} \frac{1}{k + r_m(d)}
 \end{equation}

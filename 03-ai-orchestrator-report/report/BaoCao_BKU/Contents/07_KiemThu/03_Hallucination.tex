@@ -1,3 +1,5 @@
-\subsection{Đánh giá Tỷ lệ Ảo giác (Hallucination Rate)}
-% [Chờ bổ sung số liệu]
-...
+\section{Kiểm thử dữ liệu và tính nhất quán}
+
+Kiểm thử \texttt{test\_pydantic\_schemas\_backward\_compatibility} xác nhận các trường hợp đồng chính vẫn được khởi tạo; kiểm thử \texttt{test\_pii\_anonymization\_privacy} xác nhận các mẫu số điện thoại, email và CCCD được che trước khi tiếp tục xử lý. Các kiểm thử điều phối xác nhận phản hồi khớp với dữ liệu mẫu cho một số kịch bản xe và lưu trú.
+
+Không suy rộng các kiểm thử mẫu thành tỷ lệ ảo giác bằng 0\% trên mọi yêu cầu. Faithfulness/RAGAS và tỷ lệ sai tồn kho trên một tập đánh giá đủ lớn chưa được đo; các chỉ tiêu tương ứng trong NFR-02 vẫn là mục tiêu cần xác minh.
