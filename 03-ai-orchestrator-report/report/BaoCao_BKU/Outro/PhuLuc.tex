@@ -68,10 +68,7 @@ Bộ kiểm thử chức năng được chạy bằng \texttt{pytest tests/test\
 \renewcommand{\thelstlisting}{B.\arabic{lstlisting}}
 \begin{lstlisting}[language=Python, caption={Kiểm thử thứ hạng tài liệu chính xác bằng Hybrid Search}]
 def test_hybrid_search_rrf_precision_over_dense_alone():
-    query = (
-        "Quy \u0111\u1ecbnh h\u1ee7y ph\u00f2ng Deluxe Ocean View "
-        "t\u1ea1i kh\u00e1ch s\u1ea1n SeaView Nha Trang"
-    )
+    query = "Quy dinh huy phong Deluxe Ocean View tai khach san SeaView Nha Trang"
     results = hybrid_policy_engine.search(
         query=query, top_k=2, mode="hybrid_rrf"
     )
