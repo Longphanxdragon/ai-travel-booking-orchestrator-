@@ -44,8 +44,7 @@
 \usepackage[unicode]{hyperref}
 \hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true} 
 \usepackage{listings}
-\newcounter{lstlisting}[chapter]
-\numberwithin{lstlisting}{chapter}
+\AtBeginDocument{\numberwithin{lstlisting}{chapter}}
 \renewcommand{\lstlistingname}{Listing}
 
 \newtheorem{theorem}{{\bf Định lý}}
