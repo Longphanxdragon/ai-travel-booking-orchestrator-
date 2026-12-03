@@ -1,6 +1,6 @@
 # 🔬 02-core-microservices (Plan B - Đồ án Tốt nghiệp 10 Điểm)
 
-Thư mục này chứa mã nguồn Backend tự viết 100% bằng Python/FastAPI, RabbitMQ, và Vector DB (pgvector/Qdrant) theo mô hình Microservices.
+Thư mục này chứa mã nguồn Backend bằng Python/FastAPI, RabbitMQ, và Vector DB (pgvector/Qdrant) theo mô hình Microservices.
 
 ---
 
