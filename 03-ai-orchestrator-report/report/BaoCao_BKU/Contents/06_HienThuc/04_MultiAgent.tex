@@ -10,10 +10,10 @@ if intent in ["HOTEL_ONLY", "COMBO_INQUIRY"]:
 if intent in ["POLICY_QA", "COMBO_INQUIRY"] or any(
     keyword in state.cleaned_query.lower()
     for keyword in [
-        "chính sách",
-        "hủy",
-        "phụ thu",
-        "quy định",
+        "policy",
+        "cancel",
+        "surcharge",
+        "rule",
     ]
 ):
     cls._node_policy_specialist(state)

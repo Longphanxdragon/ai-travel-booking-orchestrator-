@@ -69,8 +69,8 @@ Bộ kiểm thử chức năng được chạy bằng \texttt{pytest tests/test\
 \begin{lstlisting}[language=Python, caption={Kiểm thử thứ hạng tài liệu chính xác bằng Hybrid Search}]
 def test_hybrid_search_rrf_precision_over_dense_alone():
     query = (
-        "Quy định hủy phòng Deluxe Ocean View "
-        "tại khách sạn SeaView Nha Trang"
+        "Quy dinh huy phong Deluxe Ocean View "
+        "tai khach san SeaView Nha Trang"
     )
     results = hybrid_policy_engine.search(
         query=query, top_k=2, mode="hybrid_rrf"
