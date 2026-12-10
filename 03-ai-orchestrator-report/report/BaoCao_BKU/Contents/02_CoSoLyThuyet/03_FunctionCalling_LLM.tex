@@ -14,25 +14,5 @@ Khi một người dùng gửi thông điệp yêu cầu, quy trình xử lý di
     \item \textbf{Tích hợp Kết quả (Context Injection):} Dữ liệu thực tế được trả về cho LLM dưới dạng ngữ cảnh đã được xác thực (Ground Truth). LLM dựa vào dữ liệu này để sinh ra câu trả lời tự nhiên cho khách hàng.
 \end{enumerate}
 
-\subsection{Cơ chế Khóa Bi quan (Pessimistic Locking) đảm bảo Tính toàn vẹn ACID}
-Để loại bỏ hoàn toàn hiện tượng bán trùng vé/phòng (Race Condition) trong môi trường nhiều tác tử hoạt động đồng thời (Multi-user Concurrency), các thao tác giữ chỗ (Hold Booking) được bảo vệ bằng cơ chế khóa bi quan tại tầng cơ sở dữ liệu quan hệ:
-\begin{lstlisting}[language=SQL, caption={Cơ chế Khóa Bi quan chống bán trùng phòng trên PostgreSQL}]
-BEGIN TRANSACTION;
--- Khoa dong du lieu phong de ngan cac tien trinh khac sua doi
-SELECT room_id, available_rooms 
-FROM hotel_rooms 
-WHERE room_id = 'HOTEL-DL-01' 
-FOR UPDATE;
-
--- Kiem tra dieu kien con phong:
--- Neu so phong trong thoa man yeu cau:
-UPDATE hotel_rooms 
-SET available_rooms = available_rooms - 1 
-WHERE room_id = 'HOTEL-DL-01';
-
-INSERT INTO reservations (session_id, room_id, status, expires_at)
-VALUES ('session_123', 'HOTEL-DL-01', 'HOLD', NOW() + INTERVAL '15 minutes');
-
-COMMIT;
-\end{lstlisting}
-Nhờ việc kết hợp Function Calling với câu lệnh \texttt{SELECT ... FOR UPDATE}, hệ thống bảo đảm tính toàn vẹn tuyệt đối (ACID Properties) mà các cơ sở dữ liệu vector hoàn toàn không thể cung cấp.
+\subsection{Khóa Bi quan trong Giao dịch Tồn kho}
+Để tránh hai giao dịch cùng tiêu thụ một tài nguyên cuối cùng, thiết kế dùng giao dịch quan hệ có khóa hàng, kiểm tra tồn kho, cập nhật số lượng và ghi nhận giữ chỗ trong cùng một transaction. Lệnh \texttt{SELECT ... FOR UPDATE} được trình bày cùng luồng xử lý hoàn chỉnh tại Mục~\ref{subsec:algo1_acid_locking}; cơ chế này chỉ bảo vệ thao tác nếu toàn bộ bước kiểm tra và cập nhật cùng nằm trong giao dịch đã cấu hình đúng.

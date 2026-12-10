@@ -2,14 +2,14 @@
 
 \subsection{Đóng góp về mặt Khoa học Máy tính (Academic Contributions)}
 \begin{enumerate}
-    \item Đề xuất mô hình kết hợp chặt chẽ giữa \textbf{Agentic Planning (LangGraph)} và \textbf{Dynamic Grounding (Function Calling)}, chứng minh bằng thực nghiệm rằng việc tích hợp công cụ kiểm tra thời gian thực giúp triệt tiêu hoàn toàn hiện tượng ảo giác (Zero Hallucination) trong các hệ thống hội thoại hướng tác vụ thương mại.
-    \item Thiết lập công thức thực nghiệm tối ưu hóa trọng số cho thuật toán gộp hạng lai \textbf{Reciprocal Rank Fusion (RRF)} đối với tập ngữ liệu tiếng Việt chuyên ngành du lịch vận tải, giải quyết triệt để nhược điểm mất thông tin từ khóa của Dense Embeddings đơn thuần.
-    \item Mô hình hóa thành công bài toán \textbf{Thỏa mãn Ràng buộc Đa miền (Cross-domain CSP)} trên đồ thị trạng thái hữu hạn (State Machine) của LLM, mở ra hướng ứng dụng mới cho việc kết hợp AI tạo sinh với quy tắc nghiệp vụ khắt khe.
+    \item Đề xuất kiến trúc kết hợp \textbf{điều phối trạng thái} với \textbf{tra cứu có cấu trúc}. Các kiểm thử chức năng trên dữ liệu mẫu minh họa luồng xử lý, nhưng chưa chứng minh tỷ lệ ảo giác bằng không trên hệ thống production.
+    \item Trình bày cơ sở BM25, dense retrieval và \textbf{Reciprocal Rank Fusion (RRF)}, đồng thời kiểm tra thứ hạng trên một số ví dụ xác định trong bộ dữ liệu thử nghiệm; chưa thực hiện tối ưu trọng số hoặc đánh giá trên tập truy vấn độc lập.
+    \item Hình thức hóa bài toán \textbf{Thỏa mãn Ràng buộc Đa miền (Cross-domain CSP)} và mô tả cách một bộ điều phối có thể phát hiện xung đột lịch trình, tra cứu chính sách và tổng hợp phương án.
 \end{enumerate}
 
 \subsection{Đóng góp về mặt Thực tiễn và Kỹ thuật Phần mềm (Practical Contributions)}
 \begin{enumerate}
-    \item Hiện thực hóa một \textbf{Microservice độc lập (Headless AI Service)} xây dựng trên nền tảng FastAPI bất đồng bộ, tuân thủ nguyên tắc Plug-and-Play, sẵn sàng tích hợp vào bất kỳ giao diện người dùng nào (Facebook, Zalo, Webchat, Mobile App) chỉ qua một endpoint chuẩn RESTful duy nhất.
-    \item Xây dựng hoàn chỉnh bộ Adapter thực tế (\texttt{VexereRealtimeAdapter}) có khả năng bóc tách dữ liệu lịch trình chuyến xe thật từ nền tảng đặt vé công cộng, chứng minh tính khả thi cao của giải pháp khi đưa vào ứng dụng thực tiễn trong các doanh nghiệp lữ hành vừa và nhỏ.
-    \item Đề xuất và vận hành thành công đường ống \textbf{Data Flywheel} chạy ngầm không gây nghẽn độ trễ (Non-blocking Latency $< 15$ms), tự động ẩn danh hóa thông tin cá nhân và tích lũy kho tri thức hành vi du lịch độc quyền có giá trị thương mại cao.
+    \item Xây dựng nguyên mẫu API và các hợp đồng dữ liệu để minh họa khả năng tích hợp với kênh hội thoại; khả năng kết nối các nền tảng bên ngoài cần được xác minh riêng.
+    \item Mô tả hợp đồng adapter cho dữ liệu xe khách. Nguyên mẫu hiện dùng dữ liệu mẫu trong bộ nhớ, chưa bóc tách lịch trình trực tiếp từ nền tảng đặt vé.
+    \item Đặc tả \textbf{Data Flywheel} và cơ chế ẩn danh hóa PII; chưa có phép đo độ trễ riêng cho tác vụ nền hoặc kho dữ liệu production được tích lũy.
 \end{enumerate}

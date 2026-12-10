@@ -8,7 +8,7 @@ Khác biệt cốt lõi giữa hệ thống AI thông thường và một hệ t
 
 Mọi nút (Node) trong đồ thị đều đọc và ghi dữ liệu vào một đối tượng trạng thái dùng chung duy nhất được chuẩn hóa thông qua kiểu dữ liệu tĩnh của Python:
 
-\begin{lstlisting}[language=Python, caption={Cấu trúc Không gian Trạng thái Chung AgentState}]
+\begin{lstlisting}[language=Python, caption={Cấu trúc Không gian Trạng thái Chung AgentState},label={lst:agent_state}]
 from typing import TypedDict, List, Dict, Any, Optional, Literal
 from app.models.schemas import BusSearchCriteria, HotelSearchCriteria, CrossDomainMatchResult
 
@@ -16,7 +16,7 @@ class AgentState(TypedDict):
     session_id: str                      # Dinh danh phien hoi thoai
     user_query: str                      # Cau hoi nguyen ban tu nguoi dung
     cleaned_query: str                  # Cau hoi da qua bo loc an danh PII
-    intent: Literal["BUS_ONLY", "HOTEL_ONLY", "COMBO_INQUIRY", "GENERAL_QA"]
+    intent: Literal["BUS_ONLY", "HOTEL_ONLY", "COMBO_INQUIRY", "POLICY_QA"]
     bus_criteria: Optional[BusSearchCriteria]       # Tham so loc xe khach
     hotel_criteria: Optional[HotelSearchCriteria]   # Tham so loc phong khach san
     bus_results: List[Dict[str, Any]]               # Ket qua tra cuu ton kho xe
@@ -24,8 +24,49 @@ class AgentState(TypedDict):
     cross_domain_result: Optional[CrossDomainMatchResult] # Ket qua giai CSP
     policy_context: List[str]                       # Cac doan van ban tu Qdrant RRF
     iteration_count: int                            # Bien dem so vong lap chong treo
+    actions: List[Dict[str, Any]]                   # Danh sach ActionDTO cho cau tra loi
+    fallback_triggered: bool                        # Da kich hoat fallback hay chua
+    error_reason: Optional[str]                     # Ly do loi nghiep vu/he thong neu co
     final_reply: str                                # Cau tra loi tong hop cuoi cung
 \end{lstlisting}
+
+Tập giá trị \texttt{intent} được chuẩn hóa đồng nhất với Bảng~\ref{tab:fr02_intent}, Listing~\ref{lst:chat_response} và Listing~\ref{lst:implementation_schema}: \texttt{BUS\_ONLY}, \texttt{HOTEL\_ONLY}, \texttt{COMBO\_INQUIRY}, \texttt{POLICY\_QA}. Nếu nguyên mẫu Chương~6 nhận nhãn rút gọn \texttt{"COMBO"} từ lớp giao tiếp cũ, lớp dịch ngược phải ánh xạ \texttt{"COMBO"} thành \texttt{"COMBO\_INQUIRY"} trước khi khởi tạo \texttt{AgentState}; không thay đổi tên trường trong hợp đồng công khai.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Tên trường} & \textbf{Kiểu dữ liệu} & \textbf{Tác tử Ghi} & \textbf{Tác tử Đọc \& Vai trò} \\
+\hline
+\texttt{session\_id}, \texttt{user\_query}, \texttt{cleaned\_query} & \texttt{str} & \texttt{ROUTER\_NODE} & Mọi tác tử; duy trì phiên và truy vết PII đã được làm sạch \\
+\hline
+\texttt{intent} & \texttt{Literal[...] } & \texttt{ROUTER\_NODE} & Bus, Hotel, Orchestrator; quyết định phân công miền nghiệp vụ \\
+\hline
+\texttt{bus\_criteria}, \texttt{hotel\_criteria} & Pydantic criteria & \texttt{ROUTER\_NODE} & Bus/Hotel Specialist; tham số truy vấn có ràng buộc \\
+\hline
+\texttt{bus\_results}, \texttt{hotel\_results} & \texttt{List[Dict]} & Bus/Hotel Specialist & Constraint Solver, \texttt{SYNTHESIS\_NODE}; Grounding kết quả tồn kho \\
+\hline
+\texttt{cross\_domain\_result} & \texttt{CrossDomainMatchResult} & Constraint Solver & \texttt{SYNTHESIS\_NODE}; xung đột và đề xuất điều chỉnh \\
+\hline
+\texttt{policy\_context} & \texttt{List[str]} & Hybrid Retrieval & Negotiation/Synthesis; chính sách early check-in \\
+\hline
+\texttt{iteration\_count} & \texttt{int} & Safety Guard & Router/Safety Guard; giới hạn tối đa ba vòng \\
+\hline
+\texttt{actions} & \texttt{List[Dict]} & \texttt{SYNTHESIS\_NODE} & API Gateway/ChatResponse; nút hành động cho người dùng \\
+\hline
+\texttt{fallback\_triggered}, \texttt{error\_reason} & \texttt{bool}, \texttt{Optional[str]} & Safety/Fallback & \texttt{SYNTHESIS\_NODE}; thông báo fallback minh bạch \\
+\hline
+\texttt{final\_reply} & \texttt{str} & \texttt{SYNTHESIS\_NODE} & API Gateway; Markdown trả về khách hàng \\
+\hline
+\end{tabularx}
+\caption{Đặc tả chi tiết các thuộc tính của \texttt{AgentState}}
+\label{tab:agent_state_spec}
+\end{table}
+
+\noindent Bảng~\ref{tab:agent_state_spec} thiết lập quy tắc cô lập trách nhiệm: tác tử chỉ ghi các trường thuộc miền dữ liệu của nó; các tác tử chuyên biệt không được ghi trực tiếp \texttt{final\_reply}; \texttt{SYNTHESIS\_NODE} là điểm duy nhất tổng hợp hành động và phản hồi. Điều này giảm phụ thuộc ẩn và cho phép Checkpointer lưu trạng thái theo \texttt{session\_id}.
+
+\noindent Giá trị \texttt{intent} ở Listing~\ref? không có ref listing by label. We can add label. Later.
 
 \subsection{Hình thái Mạng lưới (Network Topology) \& Bảng Chuyển Trạng thái}
 \label{subsec:star_topology_transition}
@@ -76,6 +117,39 @@ Trong các hệ thống Agentic phức tạp, nếu CSDL không trả về kết
     \item \textbf{Biến đếm Đệ quy Hạn mức (Recursion Counter Guard):} Thuộc tính \texttt{iteration\_count} tự động tăng thêm 1 sau mỗi lần đồ thị quay về \texttt{ROUTER\_NODE}. Khi $\texttt{iteration\_count} \ge 3$, cạnh có điều kiện (Conditional Edge) ép buộc luồng nhảy ngay lập tức vào nút \texttt{SYNTHESIS\_NODE} với phản hồi báo lỗi lịch sự kèm hướng dẫn liên hệ trực tiếp nhân viên tổng đài.
     \item \textbf{Cơ chế Lưu vết Trạng thái (Checkpointer Persistence):} Trạng thái đồ thị tại mỗi bước chuyển đổi được lưu trữ với khóa phân vùng \texttt{session\_id}, cho phép phục hồi nguyên vẹn ngữ cảnh nếu dịch vụ bị tái khởi động giữa chừng.
 \end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[node distance=1.0cm and 1.2cm,font=\small\sffamily,
+box/.style={draw,rounded corners=3pt,thick,align=center,minimum height=0.9cm,text width=3.2cm,fill=white},
+router/.style={box,fill=teal!15},decision/.style={draw,diamond,aspect=2.2,thick,align=center,fill=red!10,text width=2.4cm},
+fallback/.style={box,fill=orange!15},end/.style={box,fill=green!15},
+arrow/.style={->,>=stealth,thick}]
+\node[router] (router) {\textbf{ROUTER\_NODE}};
+\node[box,right=1.5cm of router,fill=blue!10] (agent) {\textbf{Agent / Tool Execution}};
+\node[box,right=1.5cm of agent,fill=purple!10] (check) {\textbf{Checkpointer Persistence}\\session\_id};
+\node[decision,below=1.2cm of check] (valid) {Có đủ dữ liệu\\hợp lệ?};
+\node[end,left=1.8cm of valid] (synth) {\textbf{SYNTHESIS\_NODE}\\END};
+\node[box,below=1.2cm of valid,fill=yellow!15] (inc) {\texttt{iteration\_count += 1}};
+\node[decision,below=1.2cm of inc] (limit) {\texttt{iteration\_count < 3}?};
+\node[fallback,right=1.8cm of limit] (fallback) {\textbf{Fallback Handler}\\Thông báo lịch sự + nút tổng đài};
+\draw[arrow] (router)--(agent);
+\draw[arrow] (agent)--(check);
+\draw[arrow] (check)--(valid);
+\draw[arrow] (valid)--node[above,fill=white,inner sep=1.5pt]{Có}(synth);
+\draw[arrow] (valid)--node[right,fill=white,inner sep=1.5pt]{Không}(inc);
+\draw[arrow] (inc)--(limit);
+\draw[arrow] (limit)--node[above,fill=white,inner sep=1.5pt]{>= 3}(fallback);
+\draw[arrow] (limit.west) -| ++(-5.5,3.8) -| node[near start,left,fill=white,inner sep=1.5pt]{< 3}(router.south);
+\draw[arrow] (fallback) |- (synth);
+\draw[arrow] (synth)--++(-1.8,0) node[left]{END};
+\end{tikzpicture}}
+\caption{Cơ chế ngắt vòng lặp và tăng cường an toàn luồng StateGraph}
+\label{fig:loop_guard}
+\end{figure}
+
+\noindent Hình~\ref{fig:loop_guard} mô tả cơ chế phòng chống treo luồng. Sau mỗi lần thực thi Agent/Tool, trạng thái được lưu theo \texttt{session\_id}; dữ liệu hợp lệ được chuyển trực tiếp đến \texttt{SYNTHESIS\_NODE}. Nếu thiếu dữ liệu, bộ đếm tăng và vòng quay trở lại Router khi còn ít hơn ba lần. Từ lần thứ ba trở đi, luồng chuyển sang Fallback Handler để trả thông báo lịch sự và nút liên hệ tổng đài thay vì tiếp tục lặp vô hạn.
 
 
 \subsection{Sơ đồ Luồng Điều phối Đa Tác tử \& Giải quyết Xung đột CSP Toàn trình}
@@ -135,26 +209,27 @@ Trong các hệ thống Agentic phức tạp, nếu CSDL không trả về kết
 \draw[arrow] (user) -- node[right] {\scriptsize POST /chat} (gw);
 \draw[arrow] (gw) -- node[right] {\scriptsize Cleaned Query} (orch);
 
-\draw[arrow] (orch) -| node[above, near start] {\scriptsize Parallel Dispatch} (bus_agent);
-\draw[arrow] (orch) -| node[above, near start] {\scriptsize Parallel Dispatch} (hotel_agent);
+\draw[arrow] (orch) -| node[above, near start, fill=white, inner sep=1.5pt] {\scriptsize Parallel Dispatch} (bus_agent);
+\draw[arrow] (orch) -| node[above, near start, fill=white, inner sep=1.5pt] {\scriptsize Parallel Dispatch} (hotel_agent);
 
-\draw[arrow] (bus_agent) -- node[right] {\scriptsize SQL} (db_bus);
-\draw[arrow] (hotel_agent) -- node[right] {\scriptsize SQL + RRF} (db_hotel);
+\draw[arrow] (bus_agent) -- node[right, fill=white, inner sep=1.5pt] {\scriptsize SQL Read} (db_bus);
+\draw[arrow] (hotel_agent) -- node[right, fill=white, inner sep=1.5pt] {\scriptsize SQL + RRF} (db_hotel);
+\draw[arrow] (db_bus) -| ++(0,-0.5) -| (bus_agent);
+\draw[arrow] (db_hotel) -| ++(0,-0.5) -| (hotel_agent);
+\draw[arrow] (bus_agent.south) -- ++(0,-0.35) -| (csp.north west);
+\draw[arrow] (hotel_agent.south) -- ++(0,-0.35) -| (csp.north east);
+\draw[arrow] (csp) -- node[right, fill=white, inner sep=1.5pt] {\scriptsize Iconflict} (cond);
 
-\draw[arrow] (db_bus) |- (csp);
-\draw[arrow] (db_hotel) |- (csp);
-
-\draw[arrow] (csp) -- (cond);
-
-\draw[arrow] (cond) -- node[above] {\scriptsize Đúng ($\mathbb{I}_{\text{conflict}}=1$)} (nego);
-\draw[arrow] (nego) |- (out_user);
-\draw[arrow] (nego) |- (out_owner);
-
-\draw[arrow] (cond) -- node[left] {\scriptsize Sai ($\mathbb{I}_{\text{conflict}}=0$)} (out_user);
-\draw[arrow] (cond) -- node[right] {\scriptsize Khớp chuẩn} (out_owner);
+\draw[arrow] (cond.east) -- node[above, fill=white, inner sep=1.5pt] {\scriptsize Đúng (1)} (nego);
+\draw[arrow] (nego.south) |- (out_user.east);
+\draw[arrow] (nego.south) |- (out_owner.west);
+\draw[arrow] (cond.south) -- node[left, fill=white, inner sep=1.5pt] {\scriptsize Sai (0)} (out_user.north);
+\draw[arrow] (cond.east) to[bend right=20] node[right, fill=white, inner sep=1.5pt] {\scriptsize Khớp chuẩn} (out_owner.north);
 
 \end{tikzpicture}
 }
 \caption{Sơ đồ Luồng Xử lý Toàn trình của Hệ thống Điều phối Đa Tác tử (End-to-End Multi-Agent Orchestration \& CSP Resolution Pipeline)}
 \label{fig:end_to_end_orchestration_pipeline}
 \end{figure}
+
+\noindent Hình~\ref{fig:end_to_end_orchestration_pipeline} tách riêng luồng tra cứu xe và khách sạn ở hai cánh. Bus Specialist đọc tồn kho xe bằng truy vấn SQL; kết quả quay trở lại Bus Specialist trước khi hai chuyên gia hội tụ về Constraint Solver ở trung tâm. Trường hợp $\mathbb{I}_{\text{conflict}}=1$, Negotiation Node truy xuất chính sách Early Check-in từ Qdrant RRF; trường hợp $\mathbb{I}_{\text{conflict}}=0$, luồng đi thẳng tới nút tổng hợp. Hai kênh đầu ra cuối cùng là Khách hàng và Chủ Doanh nghiệp, không có cung mũi tên nào đi xuyên qua hộp Constraint Solver.

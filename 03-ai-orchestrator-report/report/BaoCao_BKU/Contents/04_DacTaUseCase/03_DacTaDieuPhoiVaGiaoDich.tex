@@ -1,9 +1,9 @@
-\section{Đặc tả Nhóm Ca Sử dụng Điều phối Đa Tác tử và Giao dịch ACID}
+\section{Đặc tả Nhóm Ca Sử dụng Lịch trình Kết hợp và Giữ chỗ}
 \label{sec:dacta_dieuphoi_giaodich}
 
-Đây là hai ca sử dụng thể hiện rõ nét nhất chiều sâu học thuật của đề tài: Giải quyết bài toán thỏa mãn ràng buộc chéo (Cross-domain CSP) và bảo toàn tính toàn vẹn dữ liệu trong môi trường cạnh tranh tải trọng cao.
+Nhóm ca sử dụng mô tả hành vi mong đợi khi phối hợp lịch trình và tiếp nhận yêu cầu giữ chỗ. Chi tiết thuật toán, lược đồ và giao dịch thuộc Chương 5; các bước dưới đây không khẳng định tích hợp cơ sở dữ liệu production đã được triển khai.
 
-\subsection{UC-04: Điều phối Đa Tác tử Tự động Giải quyết Ràng buộc Lệch giờ (CSP Combo)}
+\subsection{UC-04: Tư vấn Lịch trình Kết hợp}
 \label{subsec:spec_uc04}
 
 \begin{table}[H]
@@ -11,42 +11,34 @@
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
 \hline
-\textbf{Tên Ca Sử dụng} & \textbf{UC-04: Điều phối Đa Tác tử Tự động Giải quyết Ràng buộc Lệch giờ} \\
+\textbf{Tên Ca Sử dụng} & \textbf{UC-04: Tư vấn Lịch trình Kết hợp} \\
 \hline
-\textbf{Tác nhân} & Khách hàng, Orchestrator Agent, Bus Agent, Hotel Agent, Constraint Solver. \\
+\textbf{Tác nhân} & Khách hàng, dịch vụ tư vấn, đơn vị cung cấp phương tiện và lưu trú. \\
 \hline
-\textbf{Mục tiêu} & Tự động kết hợp lịch trình di chuyển và lưu trú, phát hiện xung đột thời gian ($\Delta T > 3$ giờ) và đàm phán chính sách nhận phòng sớm để giải cứu lịch trình của khách hàng. \\
+\textbf{Mục tiêu} & Đối chiếu lịch trình di chuyển với điều kiện lưu trú, phát hiện khoảng chờ hoặc xung đột và trình bày phương án phù hợp để khách hàng cân nhắc. \\
 \hline
-\textbf{Tiền điều kiện} & Cả hai nguồn dữ liệu xe và phòng đều sẵn sàng; câu hỏi mang ý định \texttt{COMBO\_INQUIRY}. \\
+\textbf{Tiền điều kiện} & Khách hàng có nhu cầu kết hợp di chuyển và lưu trú; thông tin cần thiết có thể được tra cứu hoặc được khách hàng cung cấp. \\
 \hline
 \textbf{Luồng sự kiện chính} & 
 \begin{enumerate}
-    \item Khách hàng gửi yêu cầu combo: \textit{"Tối mai có xe phòng đôi đi Đà Lạt và khách sạn nào cho mang chó không em? Muốn đến nơi nhận phòng ngay"}.
-    \item Orchestrator khởi tạo trạng thái chia sẻ \texttt{AgentState}, nhận diện yêu cầu kép.
-    \item Đồ thị kích hoạt song song (Parallel Dispatch):
-    \begin{itemize}
-        \item Bus Agent gọi công cụ tìm chuyến xe đêm $\rightarrow$ Trả về xe Điền Linh đến nơi lúc $T_{\text{arr}} = \text{06:15}$.
-        \item Hotel Agent gọi công cụ tìm phòng cho phép chó cưng $\rightarrow$ Trả về Homestay Thung Lũng Mây, giờ nhận phòng tiêu chuẩn $T_{\text{checkin}} = \text{14:00}$.
-    \end{itemize}
-    \item Module \texttt{ConstraintSolver} tính toán độ lệch thời gian:
-    $\Delta T = 14{:}00 - 06{:}15 = 7\text{ giờ } 45\text{ phút} > 3.0\text{ giờ} \implies \mathbb{I}_{\text{conflict}} = 1$
-    \item Phát hiện xung đột (Khách phải chờ gần 8 tiếng ngoài đường), Orchestrator điều hướng luồng suy luận sang nút \texttt{CONFLICT\_RESOLVER}.
-    \item Tác tử gọi Qdrant Hybrid Search trích xuất chính sách nhận phòng sớm: \textit{"Hỗ trợ nhận phòng sớm từ 06:00 với phụ phí 150.000 VNĐ hoặc giữ hành lý miễn phí tại quầy lễ tân"}.
-    \item Orchestrator tổng hợp toàn bộ giải pháp thành câu trả lời hoàn chỉnh kèm cảnh báo lịch trình thông minh:
-    \textit{"[CẢNH BÁO] Lưu ý lịch trình: Xe đến lúc 06:15 nhưng giờ nhận phòng là 14:00 (chờ khoảng 7 giờ 45 phút). Khách sạn hỗ trợ nhận phòng sớm phụ thu 150.000đ hoặc giữ hành lý miễn phí tại quầy lễ tân."}
+    \item Khách hàng yêu cầu tư vấn phương tiện và nơi lưu trú trong cùng một hành trình.
+    \item Hệ thống thu thập các lựa chọn phù hợp từ nguồn thông tin hiện có cho từng dịch vụ.
+    \item Hệ thống so sánh thời điểm đến dự kiến với điều kiện nhận phòng và xác định liệu có khoảng chờ đáng lưu ý hay không.
+    \item Khi có xung đột, hệ thống tra cứu chính sách hoặc phương án thay thế; thông tin chưa được xác minh được nêu rõ.
+    \item Hệ thống trình bày lịch trình tổng hợp, cảnh báo và các lựa chọn để khách hàng quyết định.
 \end{enumerate} \\
 \hline
 \textbf{Luồng ngoại lệ} & 
-\textit{Khách sạn không hỗ trợ nhận phòng sớm:} Orchestrator tự động quay lui (Backtracking), đề xuất khách hàng đổi sang chuyến xe ban ngày (khởi hành sáng, đến nơi lúc 14:00 trùng khớp giờ nhận phòng) hoặc gợi ý khách sạn khác có chính sách linh hoạt hơn. \\
+\textit{Không có chính sách phù hợp:} Hệ thống thông báo chưa tìm thấy phương án đã xác minh, đề nghị khách hàng liên hệ nhà cung cấp, hoặc giới thiệu lịch trình hay cơ sở lưu trú khác nếu có lựa chọn phù hợp đã được kiểm tra. \\
 \hline
-\textbf{Hậu điều kiện} & Toàn bộ lịch trình di chuyển và lưu trú khớp logic toán học $100\%$, loại bỏ hoàn toàn rủi ro khách hàng bị bơ vơ khi đến nơi. \\
+\textbf{Hậu điều kiện} & Khách hàng được thông báo về các xung đột tìm thấy và phương án trong phạm vi thông tin đã tra cứu; không khẳng định lịch trình được bảo đảm nếu chưa xác nhận với nhà cung cấp. \\
 \hline
 \end{tabular}
 \caption{Bản Đặc tả Chi tiết Ca Sử dụng UC-04}
 \label{tab:spec_uc04}
 \end{table}
 
-\subsection{UC-05: Khóa Giữ chỗ Tạm thời An toàn với Giao dịch ACID}
+\subsection{UC-05: Yêu cầu Giữ chỗ Tạm thời}
 \label{subsec:spec_uc05}
 
 \begin{table}[H]
@@ -54,46 +46,26 @@
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
 \hline
-\textbf{Tên Ca Sử dụng} & \textbf{UC-05: Khóa Giữ chỗ Tạm thời An toàn với Giao dịch ACID} \\
+\textbf{Tên Ca Sử dụng} & \textbf{UC-05: Yêu cầu Giữ chỗ Tạm thời} \\
 \hline
-\textbf{Tác nhân} & Khách hàng, Transaction Worker, PostgreSQL Relational Engine. \\
+\textbf{Tác nhân} & Khách hàng, dịch vụ tiếp nhận yêu cầu, đơn vị cung cấp phương tiện hoặc lưu trú. \\
 \hline
-\textbf{Mục tiêu} & Thực thi giao dịch trừ tồn kho và tạo bản ghi giữ chỗ tạm thời (TTL = 15 phút) có bảo đảm khóa bi quan nhằm triệt tiêu $100\%$ rủi ro bán khống (Overbooking). \\
+\textbf{Mục tiêu} & Tiếp nhận yêu cầu giữ chỗ tạm thời, xác minh khả dụng trước khi ghi nhận và từ chối yêu cầu khi tài nguyên không còn đủ. \\
 \hline
-\textbf{Tiền điều kiện} & Khách hàng xác nhận giữ chỗ; tài nguyên ghế xe hoặc phòng còn tồn kho $\ge 1$. \\
+\textbf{Tiền điều kiện} & Khách hàng chọn một phương án và yêu cầu giữ chỗ; tình trạng khả dụng cần được kiểm tra lại trước khi xác nhận. \\
 \hline
 \textbf{Luồng sự kiện chính} & 
 \begin{enumerate}
-    \item Khách hàng yêu cầu: \textit{"Giữ cho tôi 2 ghế chuyến Điền Linh 23h này nhé"}.
-    \item Hệ thống khởi tạo giao dịch: \texttt{BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED}.
-    \item Thực thi câu lệnh khóa độc quyền cấp dòng trên PostgreSQL:
-    \begin{center}
-    \texttt{SELECT available\_seats FROM bus\_trips WHERE trip\_id = 'BUS-SG-DL-2300' FOR UPDATE;}
-    \end{center}
-    \item Kiểm tra điều kiện tồn kho thực tế: \texttt{available\_seats = 4 >= 2}.
-    \item Tiến hành cập nhật giảm tồn kho:
-    \begin{center}
-    \texttt{UPDATE bus\_trips SET available\_seats = available\_seats - 2 WHERE trip\_id = 'BUS-SG-DL-2300';}
-    \end{center}
-    \item Chèn bản ghi giữ chỗ tạm thời vào bảng \texttt{reservations}:
-    \begin{itemize}
-        \item \texttt{reservation\_id}: UUID ngẫu nhiên.
-        \item \texttt{session\_id}: Khóa phiên của khách hàng.
-        \item \texttt{status}: 'HOLD'.
-        \item \texttt{expires\_at}: $\text{NOW}() + 15\text{ phút}$.
-    \end{itemize}
-    \item Thực thi lệnh \texttt{COMMIT TRANSACTION}, giải phóng khóa độc quyền.
-    \item Trả về mã giữ chỗ tạm thời kèm đồng hồ đếm ngược 15 phút cho khách hàng.
+    \item Khách hàng chọn dịch vụ và gửi yêu cầu giữ chỗ tạm thời.
+    \item Hệ thống kiểm tra lại tình trạng khả dụng của tài nguyên được chọn.
+    \item Nếu còn đủ tài nguyên, hệ thống cập nhật tồn kho và tạo yêu cầu giữ chỗ trong một giao dịch nguyên tử.
+    \item Hệ thống thông báo kết quả, điều kiện và thời hạn hiệu lực của yêu cầu giữ chỗ.
 \end{enumerate} \\
 \hline
-\textbf{Luồng ngoại lệ (Tranh chấp đồng thời - Concurrency Conflict)} & 
-Nếu một giao dịch khác đã mua hết ghế trong lúc tiến trình đang chờ khóa dẫn đến điều kiện \texttt{available\_seats < 2}:
-\begin{enumerate}
-    \item Giao dịch lập tức thực thi \texttt{ROLLBACK TRANSACTION}.
-    \item Giải phóng khóa và trả về thông báo hết chỗ chính xác tuyệt đối, ngăn chặn $100\%$ hiện tượng bán khống.
-\end{enumerate} \\
+\textbf{Luồng ngoại lệ (Tài nguyên không còn khả dụng)} &
+Nếu tài nguyên không còn đủ tại thời điểm kiểm tra, hệ thống không tạo yêu cầu giữ chỗ thành công và thông báo để khách hàng chọn phương án khác. Lỗi giao dịch phải được báo rõ ràng, không được phản hồi như thể giữ chỗ đã thành công. \\
 \hline
-\textbf{Hậu điều kiện} & Dữ liệu tồn kho được bảo toàn nguyên vẹn; không xảy ra hiện tượng mất bản cập nhật (Lost Update) ngay cả khi có hàng trăm yêu cầu tranh chấp cùng một giây. \\
+\textbf{Hậu điều kiện} & Kết quả giữ chỗ chỉ được xác nhận sau khi giao dịch thành công; khả năng chống tranh chấp đồng thời phụ thuộc vào cơ chế giao dịch của hệ thống triển khai. \\
 \hline
 \end{tabular}
 \caption{Bản Đặc tả Chi tiết Ca Sử dụng UC-05}

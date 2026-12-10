@@ -2,9 +2,16 @@
 
 Để giải quyết bài toán sai lệch từ khóa (Keyword Mismatch) đối với dữ liệu văn bản tĩnh (như điều khoản hủy vé, phụ thu trẻ em, tên hãng xe), đề tài áp dụng kỹ thuật \textbf{Tìm kiếm Lai (Hybrid Search)} kết hợp giữa mô hình truy xuất thưa (Sparse Retrieval -- BM25) và truy xuất đặc (Dense Retrieval).
 
+Độ tương đồng ngữ nghĩa trong không gian vector dày đặc được đo bằng Cosine:
+\begin{equation}
+\label{eq:cosine}
+\text{Sim}_{\text{dense}}(Q, D) = \frac{\mathbf{e}_Q \cdot \mathbf{e}_D}{\|\mathbf{e}_Q\| \|\mathbf{e}_D\|}
+\end{equation}
+
 \subsection{Thuật toán Xếp hạng BM25 (Best Matching 25)}
 Thuật toán BM25 là một phương pháp truy xuất thông tin dựa trên tần suất từ (Term Frequency) và nghịch đảo tần suất tài liệu (Inverse Document Frequency) \cite{bm25}. Đối với một câu truy vấn $Q$ gồm các từ khóa $q_1, q_2, \dots, q_n$ và một tài liệu $D$, điểm số BM25 được tính theo công thức:
 \begin{equation}
+\label{eq:bm25}
     \text{Score}_{BM25}(D, Q) = \sum_{i=1}^{n} \text{IDF}(q_i) \cdot \frac{f(q_i, D) \cdot (k_1 + 1)}{f(q_i, D) + k_1 \cdot \left(1 - b + b \cdot \frac{|D|}{\text{avgdl}}\right)}
 \end{equation}
 Trong đó:
@@ -15,6 +22,7 @@ Trong đó:
     \item $b$ là tham số chuẩn hóa độ dài tài liệu (thường chọn $b = 0.75$).
     \item $\text{IDF}(q_i)$ là trọng số nghịch đảo tần suất tài liệu, đo lường độ hiếm và độ quan trọng của từ khóa:
     \begin{equation}
+        \label{eq:idf}
         \text{IDF}(q_i) = \ln \left( \frac{N - n(q_i) + 0.5}{n(q_i) + 0.5} + 1 \right)
     \end{equation}
     với $N$ là tổng số tài liệu trong tập ngữ liệu và $n(q_i)$ là số tài liệu có chứa từ khóa $q_i$.
@@ -27,12 +35,13 @@ Sau khi thực hiện song song hai bộ tìm kiếm: bộ tìm kiếm BM25 (cho
 
 Nếu cộng trực tiếp hai điểm số này, kết quả sẽ bị lệch nghiêm trọng về một phía. Để giải quyết vấn đề này, đề tài áp dụng thuật toán \textbf{Reciprocal Rank Fusion (RRF)} do Cormack và cộng sự đề xuất \cite{rrf}. RRF không sử dụng điểm số thô mà chỉ dựa vào \textbf{Thứ hạng (Rank)} của tài liệu trong từng danh sách:
 \begin{equation}
+    \label{eq:rrf}
     \text{RRF\_Score}(d \in D) = \sum_{m \in M} \frac{1}{k + r_m(d)}
 \end{equation}
 Trong đó:
 \begin{itemize}
     \item $M = \{\text{BM25}, \text{Dense Vector}\}$ là tập các bộ tìm kiếm thành phần.
     \item $r_m(d) \in \{1, 2, 3, \dots\}$ là thứ hạng của tài liệu $d$ trong bộ tìm kiếm $m$. Nếu tài liệu không xuất hiện trong top kết quả của bộ tìm kiếm nào, thứ hạng được coi là vô cùng ($\infty$).
-    \item $k$ là hằng số làm mịn (Smoothing Constant), được thực nghiệm chứng minh tối ưu nhất tại giá trị $k = 60$. Hằng số này đảm bảo rằng các tài liệu xếp hạng đầu không áp đảo hoàn toàn các tài liệu xếp hạng sau, đồng thời trao ưu thế vượt trội cho tài liệu xuất hiện đồng thời trong cả hai bảng xếp hạng.
+    \item $k$ là hằng số làm mịn; báo cáo dùng giá trị thường gặp $k = 60$ theo cấu hình minh họa, không khẳng định đây là giá trị tối ưu qua thực nghiệm của hệ thống.
 \end{itemize}
-Tập kết quả sau khi được gộp hạng qua RRF đảm bảo sự cân bằng hoàn hảo giữa tính chính xác từ vựng (Exact Match) và độ phủ ngữ nghĩa (Semantic Coverage).
+RRF kết hợp thứ hạng từ vựng và ngữ nghĩa; hiệu quả thực tế cần được đánh giá trên tập truy vấn có nhãn.

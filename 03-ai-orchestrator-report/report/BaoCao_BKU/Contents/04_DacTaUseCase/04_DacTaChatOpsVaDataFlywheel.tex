@@ -1,9 +1,9 @@
-\section{Đặc tả Nhóm Ca Sử dụng Thông báo ChatOps và Bánh đà Dữ liệu}
+\section{Đặc tả Nhóm Ca Sử dụng Hỗ trợ Vận hành và Tổng hợp Nhu cầu}
 \label{sec:dacta_chatops_dataflywheel}
 
-Nhóm ca sử dụng này phản ánh trực tiếp yêu cầu thực tiễn của các doanh nghiệp du lịch vừa và nhỏ tại Việt Nam: Loại bỏ rào cản thao tác trên các Web App phức tạp, chuyển đổi toàn bộ quy trình vận hành sang môi trường tin nhắn tức thời (Chat-to-Chat / ChatOps), đồng thời âm thầm tạo lập khối tài sản dữ liệu độc quyền dài hạn.
+Nhóm ca sử dụng này mô tả cách đơn vị vận hành tiếp nhận thông tin cần xử lý và cách nhu cầu tư vấn đã được bảo vệ quyền riêng tư có thể được tổng hợp phục vụ cải thiện dịch vụ. Đây là hành vi nghiệp vụ mong muốn, không phải khẳng định đã triển khai mọi kênh thông báo hoặc kho dữ liệu.
 
-\subsection{UC-06: Thông báo Đơn hàng ChatOps \& Can thiệp Tin nhắn Trực tiếp (Human Takeover)}
+\subsection{UC-06: Thông báo cho Đơn vị Vận hành \& Chuyển tiếp Hội thoại}
 \label{subsec:spec_uc06}
 
 \begin{table}[H]
@@ -11,52 +11,40 @@ Nhóm ca sử dụng này phản ánh trực tiếp yêu cầu thực tiễn c�
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
 \hline
-\textbf{Tên Ca Sử dụng} & \textbf{UC-06: Thông báo Đơn hàng ChatOps \& Can thiệp Tin nhắn} \\
+\textbf{Tên Ca Sử dụng} & \textbf{UC-06: Thông báo cho Đơn vị Vận hành \& Chuyển tiếp Hội thoại} \\
 \hline
-\textbf{Tác nhân} & Chủ doanh nghiệp / Nhân viên lễ tân (Primary Actor), Khách hàng, Notification Dispatcher. \\
+\textbf{Tác nhân} & Chủ doanh nghiệp hoặc nhân viên phụ trách, khách hàng. \\
 \hline
-\textbf{Mục tiêu} & Chuyển giao thông tin khách đặt chỗ hoặc khách cần tư vấn sâu trực tiếp vào điện thoại của chủ doanh nghiệp qua tin nhắn (Telegram/Zalo), cho phép chủ thao tác chốt đơn hoặc tiếp quản cuộc trò chuyện ngay trên điện thoại mà không cần mở Web App. \\
+\textbf{Mục tiêu} & Thông báo cho người phụ trách khi cần xử lý yêu cầu và cho phép người này tiếp tục trao đổi với khách hàng. \\
 \hline
-\textbf{Tiền điều kiện} & Khách hàng để lại thông tin đặt chỗ hợp lệ (hoặc yêu cầu gặp người thật); tài khoản Telegram/Zalo của chủ đã kết nối Webhook. \\
+\textbf{Tiền điều kiện} & Có yêu cầu cần người phụ trách xác nhận hoặc khách hàng đề nghị được hỗ trợ trực tiếp. \\
 \hline
-\textbf{Kích hoạt (Trigger)} & Khách hàng xác nhận giữ chỗ thành công ở UC-05 hoặc khách có câu hỏi phức tạp vượt ngưỡng suy luận của AI. \\
+\textbf{Kích hoạt (Trigger)} & Yêu cầu cần xác nhận hoặc được chuyển tiếp cho người phụ trách. \\
 \hline
 \textbf{Luồng sự kiện chính} & 
 \begin{enumerate}
-    \item AI hoàn tất việc tư vấn và tạo bản ghi giữ chỗ tạm thời cho khách hàng.
-    \item Module \texttt{ChatOpsNotifier} tự động định dạng thông điệp báo động và bắn tin nhắn qua API tới điện thoại của chủ doanh nghiệp:
-    \begin{center}
-    \begin{minipage}{10.5cm}
-    \texttt{[THÔNG BÁO] [ĐƠN ĐẶT MỚI TỪ ZALO/FANPAGE]}\\
-    $\bullet$ \textbf{Khách hàng:} Anh Minh (\texttt{0987.654.321})\\
-    $\bullet$ \textbf{Lịch trình di chuyển:} Nhà xe Điền Linh, chuyến 23:00 ngày 15/10 (2 vé)\\
-    $\bullet$ \textbf{Lưu trú:} Homestay Thung Lũng Mây, Hạng Bungalow (xe đến lúc 06:15; giờ nhận phòng 14:00)\\
-    $\bullet$ \textbf{Trạng thái:} Đã giữ chỗ tạm thời (TTL còn 14:59 phút)\\
-    $\bullet$ \textbf{Hành động nhanh:}\\
-    \phantom{xxx}[ Bấm gọi khách ngay] \quad [ Xác nhận cọc] \quad [ Vào chat trực tiếp]
-    \end{minipage}
-    \end{center}
-    \item Điện thoại chủ doanh nghiệp đổ chuông thông báo tức thời.
-    \item Chủ doanh nghiệp bấm nút \texttt{[ Bấm gọi khách ngay]} để chốt cọc trực tiếp với khách hoặc bấm \texttt{[ Xác nhận cọc]} trên tin nhắn.
-    \item Hệ thống ghi nhận trạng thái xác nhận và gửi tin nhắn cảm ơn cho khách trên Fanpage/Zalo của họ.
+    \item Hệ thống xác định yêu cầu cần người phụ trách xem xét hoặc xác nhận.
+    \item Người phụ trách nhận được tóm tắt yêu cầu gồm nhu cầu khách hàng, lựa chọn dịch vụ, trạng thái xử lý và bước tiếp theo; thông tin định danh được bảo vệ theo chính sách quyền riêng tư.
+    \item Người phụ trách có thể tiếp tục tư vấn, xác nhận yêu cầu đặt chỗ hoặc liên hệ khách hàng để hoàn tất bước tiếp theo.
+    \item Khách hàng được thông báo khi có cập nhật cần thiết.
 \end{enumerate} \\
 \hline
-\textbf{Luồng tiếp quản (Human Takeover)} & 
-Nếu chủ bấm nút \texttt{[ Vào chat trực tiếp]}:
+\textbf{Luồng chuyển tiếp cho người phụ trách} &
+Khi người phụ trách tiếp nhận hội thoại:
 \begin{enumerate}
-    \item Hệ thống kích hoạt cơ chế Handover Protocol (chuyển quyền điều khiển).
-    \item AI tạm ngừng trả lời tự động trong phiên này trong vòng 30 phút.
-    \item Chủ doanh nghiệp mở ứng dụng Messenger hoặc Zalo trên điện thoại cá nhân vào trao đổi trực tiếp với khách hàng.
+    \item Khách hàng được thông báo rằng yêu cầu đang được người phụ trách xử lý.
+    \item Hệ thống tạm dừng phản hồi tự động trong phạm vi hội thoại đang được tiếp quản.
+    \item Người phụ trách trao đổi trực tiếp, sau đó cập nhật kết quả hoặc trạng thái xử lý cho khách hàng.
 \end{enumerate} \\
 \hline
-\textbf{Hậu điều kiện} & Chủ doanh nghiệp nắm bắt khách hàng ngay lập tức; không bị trôi tin nhắn ca đêm; toàn bộ quy trình xử lý không đòi hỏi máy tính bàn hay phần mềm cồng kềnh. \\
+\textbf{Hậu điều kiện} & Yêu cầu được chuyển tới đúng người phụ trách; khách hàng biết tình trạng xử lý và bước tiếp theo. \\
 \hline
 \end{tabular}
-\caption{Bản Đặc tả Chi tiết Ca Sử dụng UC-06}
+\caption{Đặc tả nghiệp vụ UC-06: Thông báo người phụ trách}
 \label{tab:spec_uc06}
 \end{table}
 
-\subsection{UC-07: Trích xuất Tri thức Tinh khiết vào Bánh đà Dữ liệu ngầm (Data Flywheel)}
+\subsection{UC-07: Tổng hợp Nhu cầu Tư vấn đã Bảo vệ Quyền riêng tư}
 \label{subsec:spec_uc07}
 
 \begin{table}[H]
@@ -64,33 +52,25 @@ Nếu chủ bấm nút \texttt{[ Vào chat trực tiếp]}:
 \small
 \begin{tabular}{|p{3.2cm}|p{11.5cm}|}
 \hline
-\textbf{Tên Ca Sử dụng} & \textbf{UC-07: Trích xuất Tri thức Tinh khiết vào Bánh đà Dữ liệu ngầm} \\
+\textbf{Tên Ca Sử dụng} & \textbf{UC-07: Tổng hợp Nhu cầu Tư vấn đã Bảo vệ Quyền riêng tư} \\
 \hline
-\textbf{Tác nhân} & Tác vụ nền (Background Worker), PostgreSQL Data Lake. \\
+\textbf{Tác nhân} & Đơn vị vận hành hoặc người quản lý dịch vụ. \\
 \hline
-\textbf{Mục tiêu} & Lọc bỏ tin nhắn rác (chào hỏi, icon), ẩn danh hóa thông tin nhạy cảm và bóc tách các thực thể du lịch có giá trị thương mại lưu trữ vào hồ dữ liệu mà không làm tăng độ trễ phản hồi khách hàng ($0$ ms latency impact). \\
+\textbf{Mục tiêu} & Tổng hợp xu hướng nhu cầu tư vấn từ dữ liệu đã được làm sạch và bảo vệ quyền riêng tư theo chính sách được phê duyệt. \\
 \hline
-\textbf{Tiền điều kiện} & Lượt hội thoại kết thúc; câu trả lời đã được gửi về cho người dùng. \\
+\textbf{Tiền điều kiện} & Có cơ sở xử lý phù hợp và dữ liệu được phép dùng cho mục đích tổng hợp đã được làm sạch. \\
 \hline
 \textbf{Luồng sự kiện chính} & 
 \begin{enumerate}
-    \item Cổng FastAPI gửi phản hồi HTTP 200 OK kèm payload câu trả lời cho khách hàng; mục tiêu độ trễ được quy định tại NFR-01 và cần được xác nhận bằng benchmark end-to-end.
-    \item Cơ chế \texttt{BackgroundTasks} kích hoạt hàm \texttt{background\_etl()} chạy ngầm trên một luồng tách biệt.
-    \item Module \texttt{ConversationDataCleaner.extract\_intent()} phân tích toàn bộ văn bản hội thoại đã làm sạch PII.
-    \item Trích xuất các thực thể chuẩn hóa:
-    \begin{itemize}
-        \item \texttt{origin}: "Sài Gòn".
-        \item \texttt{destination}: "Đà Lạt".
-        \item \texttt{preferred\_bus\_type}: "Limousine VIP (Phòng Đôi)".
-        \item \texttt{special\_requirements}: \texttt{['Có mang theo thú cưng', 'Cần nhận phòng sớm']}.
-    \end{itemize}
-    \item Chèn bản ghi có cấu trúc vào bảng \texttt{travel\_intents\_lake} trên PostgreSQL.
-    \item Tiến trình ngầm kết thúc an toàn mà không phong tỏa bất kỳ tài nguyên mạng nào của luồng giao tiếp chính.
+    \item Sau khi yêu cầu được xử lý, dữ liệu hội thoại được rà soát theo chính sách quyền riêng tư và mục đích sử dụng đã công bố.
+    \item Thông tin định danh cá nhân và nội dung không cần thiết được loại bỏ hoặc ẩn danh.
+    \item Các nhóm nhu cầu có thể được tổng hợp, chẳng hạn khu vực khởi hành/đến, loại phương tiện hoặc lưu trú, quy mô nhóm khách và yêu cầu đặc biệt, ở mức không nhận diện cá nhân.
+    \item Người có thẩm quyền sử dụng dữ liệu tổng hợp để xem xét xu hướng và cải thiện dịch vụ.
 \end{enumerate} \\
 \hline
-\textbf{Hậu điều kiện} & Dữ liệu hành vi du lịch thực tế được tích lũy liên tục theo thời gian, hình thành kho tài sản tri thức độc quyền phục vụ việc bán báo cáo phân tích thị trường B2B và huấn luyện tinh chỉnh mô hình ngôn ngữ mở trong tương lai. \\
+\textbf{Hậu điều kiện} & Chỉ dữ liệu phù hợp với mục đích đã công bố và được bảo vệ quyền riêng tư mới được dùng cho phân tích; thời hạn lưu trữ và quyền truy cập tuân theo chính sách quản trị dữ liệu. \\
 \hline
 \end{tabular}
-\caption{Bản Đặc tả Chi tiết Ca Sử dụng UC-07}
+\caption{Đặc tả nghiệp vụ UC-07: Tổng hợp nhu cầu tư vấn}
 \label{tab:spec_uc07}
 \end{table}

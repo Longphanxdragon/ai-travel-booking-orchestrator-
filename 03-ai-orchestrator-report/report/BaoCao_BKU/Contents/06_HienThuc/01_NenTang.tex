@@ -1,4 +1,29 @@
 \section{Nền tảng công nghệ}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Thành phần} & \textbf{Kiến trúc đích (Chương 5)} & \textbf{Phạm vi nguyên mẫu (Chương 6)} \\
+\hline
+API / Pydantic & FastAPI, HMAC, PII Anonymizer, ChatRequest/ChatResponse & FastAPI/Pydantic cơ bản và hợp đồng mẫu được kiểm thử \\
+\hline
+Điều phối & LangGraph \texttt{StateGraph}, Star Topology, Safety Guards & Router và Agent chuyên biệt mô phỏng bằng luồng Python tất định \\
+\hline
+Hybrid Search & BM25 + dense vector + Qdrant RRF $k=60$ & Dense/BM25/RRF xếp hạng trong bộ nhớ phục vụ kiểm thử \\
+\hline
+CSDL & PostgreSQL 16 Bus/Hotel, khóa \texttt{FOR UPDATE}, reservoir và Qdrant & Bộ dữ liệu mẫu trong bộ nhớ; DDL PostgreSQL là thiết kế đích \\
+\hline
+LLM & Function Calling Pydantic qua nhà cung cấp LLM được cấu hình & Chưa gọi dịch vụ LLM thương mại; kết quả sinh bằng quy tắc kiểm thử \\
+\hline
+\end{tabularx}
+\caption{Đối chiếu kiến trúc đích và phạm vi nguyên mẫu hiện thực}
+\label{tab:target_vs_prototype}
+\end{table}
+
+\noindent Bảng~\ref{tab:target_vs_prototype} phân ranh rạch ròi thiết kế mục tiêu và phần đã hiện thực. Các kiểm thử tại Chương~7 chỉ khẳng định hành vi của nguyên mẫu đang có, không suy rộng kết luận sang các tích hợp chưa kết nối.
+
 \begin{itemize}
     \item \textbf{API và hợp đồng dữ liệu:} Python, FastAPI và Pydantic v2.
     \item \textbf{Điều phối:} Luồng Python tất định với các bước router, agent chuyên gia, kiểm tra ràng buộc và tổng hợp phản hồi.

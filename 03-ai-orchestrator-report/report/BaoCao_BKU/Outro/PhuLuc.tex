@@ -6,8 +6,8 @@ Lược đồ dưới đây tóm tắt các bảng trong \texttt{03-shared-contr
 
 \setcounter{lstlisting}{0}
 \renewcommand{\thelstlisting}{A.\arabic{lstlisting}}
-\begin{lstlisting}[language=SQL, caption={Lược đồ PostgreSQL cho dữ liệu xe, lưu trú, ý định và giữ chỗ}]
-CREATE TABLE hotel_rooms (
+\begin{lstlisting}[language=SQL, caption={Lược đồ PostgreSQL cho dữ liệu xe, lưu trú, ý định và giữ chỗ}, label={lst:ddl_travel}]
+CREATE TABLE IF NOT EXISTS hotel_rooms (
     room_id VARCHAR(50) PRIMARY KEY,
     hotel_name VARCHAR(255) NOT NULL,
     location VARCHAR(255) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE hotel_rooms (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE bus_trips (
+CREATE TABLE IF NOT EXISTS bus_trips (
     trip_id VARCHAR(50) PRIMARY KEY,
     operator_name VARCHAR(100) NOT NULL,
     origin VARCHAR(100) NOT NULL,
@@ -36,7 +36,7 @@ CREATE TABLE bus_trips (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE travel_intents_lake (
+CREATE TABLE IF NOT EXISTS travel_intents_lake (
     intent_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     session_id VARCHAR(100) NOT NULL,
     origin VARCHAR(100),
@@ -48,7 +48,7 @@ CREATE TABLE travel_intents_lake (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE reservations (
+CREATE TABLE IF NOT EXISTS reservations (
     reservation_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     session_id VARCHAR(100) NOT NULL,
     trip_id VARCHAR(50) REFERENCES bus_trips(trip_id),
@@ -69,8 +69,8 @@ Bộ kiểm thử chức năng được chạy bằng \texttt{pytest tests/test\
 \begin{lstlisting}[language=Python, caption={Kiểm thử thứ hạng tài liệu chính xác bằng Hybrid Search}]
 def test_hybrid_search_rrf_precision_over_dense_alone():
     query = (
-        "Quy \u0111\u1ecbnh h\u1ee7y ph\u00f2ng Deluxe Ocean View "
-        "t\u1ea1i kh\u00e1ch s\u1ea1n SeaView Nha Trang"
+        "Quy định hủy phòng Deluxe Ocean View "
+        "tại khách sạn SeaView Nha Trang"
     )
     results = hybrid_policy_engine.search(
         query=query, top_k=2, mode="hybrid_rrf"

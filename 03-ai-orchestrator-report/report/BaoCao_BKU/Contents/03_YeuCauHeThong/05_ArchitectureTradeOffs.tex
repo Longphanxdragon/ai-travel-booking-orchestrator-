@@ -82,7 +82,7 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc ở mứ
 \label{tab:tradeoff_agent_architecture}
 \end{table}
 
-\textbf{Quyết định Kiến trúc:} Hệ thống áp dụng \textbf{Multi-Agent StateGraph với kiến trúc hình sao (Star Topology)}, trong đó Orchestrator đóng vai trò Nhạc trưởng điều phối trung tâm.
+\textbf{Quyết định Kiến trúc:} Hệ thống áp dụng \textbf{Multi-Agent StateGraph với kiến trúc hình sao (Star Topology)}, trong đó \textbf{Tác tử Điều phối (Orchestrator Agent)} giữ vai trò điều hướng trung tâm.
 
 \subsection{Đánh đổi 4: Kiểm soát Tranh chấp Đồng thời (Pessimistic vs. Optimistic Locking)}
 \label{subsec:tradeoff_concurrency}
@@ -108,3 +108,30 @@ Phần này trình bày 4 bảng phân tích đánh đổi kiến trúc ở mứ
 \end{table}
 
 \textbf{Quyết định Kiến trúc:} Hệ thống triển khai \textbf{Giao dịch ACID với Khóa Bi quan (Pessimistic Locking)} kết hợp cơ chế giữ chỗ tạm thời tự hủy (TTL = 15 phút).
+
+\subsection{So sánh Kiến trúc Cơ sở và Kiến trúc Đề xuất (End-to-End Comparison)}
+\label{subsec:baseline_end_to_end_comparison}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Kiến trúc} & \textbf{Hạn chế chính} & \textbf{Lý do không chọn hoặc vai trò đối chiếu} \\
+\hline
+Rule-based Chatbot & Khả năng hiểu ngôn ngữ tự nhiên hạn chế; luật cộng dồn khó bao phủ tổ hợp. & Không xử lý tốt tham chiếu ngữ nghĩa và ràng buộc chéo. \\
+\hline
+Naive Prompting & Tồn kho tĩnh trong prompt; dễ bùng token và tự suy đoán dữ liệu. & Vi phạm phân ly dữ liệu động và không có cơ chế ACID. \\
+\hline
+Single-Agent Naive RAG & Một ngữ cảnh phải gom retrieval, tool và synthesis; Dense-only dễ trượt từ khóa. & Thiếu cô lập trách nhiệm, khó giới hạn vòng lặp và ACID. \\
+\hline
+Linear Multi-Agent Pipeline & Luồng agent cố định, khó quay lui và đàm phán chéo. & Không biểu diễn được điều kiện trạng thái, fallback và dispatch song song linh hoạt. \\
+\hline
+\textbf{Kiến trúc đề xuất} & \textbf{Decoupled Multi-Agent StateGraph + Hybrid Search RRF + Function Calling ACID + Async Data Flywheel} & Phân ly dữ liệu tĩnh/động, bảo toàn tồn kho bằng ACID, RRF giảm sai lệch từ khóa, CSP giải ràng buộc chéo và ETL không chặn độ trễ phản hồi. \\
+\hline
+\end{tabularx}
+\caption{So sánh kiến trúc cơ sở và kiến trúc đề xuất đầu-cuối}
+\label{tab:end_to_end_architecture_comparison}
+\end{table}
+
+\noindent Bảng~\ref{tab:end_to_end_architecture_comparison} tổng hợp lý do chọn kiến trúc đề xuất. Không có mô hình cơ sở nào đồng thời đáp ứng đủ phân ly dữ liệu, toàn vẹn giao dịch, truy xuất lai, giải ràng buộc CSP và tách ETL khỏi phản hồi đồng thời.

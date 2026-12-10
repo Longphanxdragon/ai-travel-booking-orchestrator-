@@ -1,18 +1,19 @@
 \section{Hiện thực điều phối đa tác tử}
-\begin{lstlisting}[language=Python, caption={Điều phối các bước xử lý trong orchestrator}]
-if state.intent in ["BUS_ONLY", "COMBO"]:
+\begin{lstlisting}[language=Python, caption={Điều phối các bước xử lý trong orchestrator},label={lst:implementation_schema}]
+intent = "COMBO_INQUIRY" if state.intent == "COMBO" else state.intent
+if intent in ["BUS_ONLY", "COMBO_INQUIRY"]:
     cls._node_bus_specialist(state)
 
-if state.intent in ["HOTEL_ONLY", "COMBO"]:
+if intent in ["HOTEL_ONLY", "COMBO_INQUIRY"]:
     cls._node_hotel_specialist(state)
 
-if state.intent in ["POLICY_QA", "COMBO"] or any(
+if intent in ["POLICY_QA", "COMBO_INQUIRY"] or any(
     keyword in state.cleaned_query.lower()
     for keyword in [
-        "ch\u00ednh s\u00e1ch",
-        "h\u1ee7y",
-        "ph\u1ee5 thu",
-        "quy \u0111\u1ecbnh",
+        "chính sách",
+        "hủy",
+        "phụ thu",
+        "quy định",
     ]
 ):
     cls._node_policy_specialist(state)

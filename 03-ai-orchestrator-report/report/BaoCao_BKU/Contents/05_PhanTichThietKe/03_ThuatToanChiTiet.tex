@@ -1,23 +1,25 @@
 \section{Thiết kế và Hình thức hóa Giải thuật Chi tiết}
 \label{sec:thiet_ke_giai_thuat}
 
-Để thuyết phục Hội đồng phản biện và giới chuyên gia học thuật, đồ án hình thức hóa 3 giải thuật cốt lõi tạo nên sức mạnh kỹ thuật của hệ thống.
+Chương này mô tả ba thuật toán và cơ chế cốt lõi trong kiến trúc đề xuất; các tích hợp chưa có trong nguyên mẫu được ghi rõ là thiết kế mục tiêu.
 
-\subsection{Giải thuật 1: Triệt tiêu Ảo giác bằng Function Calling \& Khóa Bi quan ACID}
+\subsection{Giải thuật 1: Hạn chế Rủi ro Ảo giác bằng Function Calling \& Khóa Bi quan ACID}
 \label{subsec:algo1_acid_locking}
 
-\subsubsection{Mô hình Toán học của Hiện tượng Ảo giác (Hallucination Modeling)}
+\noindent\textbf{Mô hình hóa Giới hạn của Dữ liệu Tĩnh (Hallucination Modeling)}\par\smallskip
 Xét mô hình ngôn ngữ lớn $\mathcal{M}$ tham số hóa bởi $\Theta$. Khi người dùng hỏi thông tin tồn kho thực tế $q$ (ví dụ: \textit{"Còn phòng Deluxe đêm 20/11 không?"}), xác suất sinh văn bản tự do của mô hình là:
 \begin{equation}
 P(y | q; \Theta) = \prod_{t=1}^{T} P(y_t | y_{<t}, q; \Theta)
 \end{equation}
-Do tập dữ liệu huấn luyện $\mathcal{D}_{\text{train}}$ có mốc đóng băng thời gian $T_{\text{cutoff}} < T_{\text{current}}$, trạng thái tồn kho thực tế $I_{\text{current}}$ hoàn toàn không nằm trong phân phối xác suất tiên nghiệm của mô hình:
+Do tập dữ liệu huấn luyện $\mathcal{D}_{\text{train}}$ có mốc đóng băng thời gian $T_{\text{cutoff}} < T_{\text{current}}$, trạng thái tồn kho hiện tại có thể đã thay đổi. Chỉ từ dữ liệu huấn luyện tĩnh, không thể bảo đảm mô hình biết được trạng thái đó:
 \begin{equation}
-P(y = I_{\text{current}} | q; \Theta) \approx 0 \implies \text{Ảo giác (Hallucination) là quy luật tất yếu.}
+I_{\text{current}} \notin \mathcal{D}_{\text{train}}
+\quad\Longrightarrow\quad
+P(y = I_{\text{current}} \mid q; \Theta)\ \text{không được bảo đảm}
 \end{equation}
 
-\subsubsection{Cơ chế Cưỡng chế Lược đồ (Constrained Semantic Parsing)}
-Hệ thống giải quyết triệt để vấn đề bằng cách biến LLM thành một Bộ phân tích ngữ nghĩa có ràng buộc. Thay vì tạo sinh văn bản tự do, LLM bị ép buộc ánh xạ vào một tập công cụ $\mathcal{T} = \{f_1, f_2, \dots, f_k\}$ được định nghĩa bởi các Schema Pydantic nghiêm ngặt $\mathcal{S}_i$:
+\noindent\textbf{Cơ chế Cưỡng chế Lược đồ (Constrained Semantic Parsing)}\par\smallskip
+Thiết kế này giảm thiểu rủi ro bằng cách biến LLM thành một bộ phân tích ngữ nghĩa có ràng buộc. Thay vì chỉ tạo sinh văn bản tự do, LLM được yêu cầu ánh xạ vào một tập công cụ $\mathcal{T} = \{f_1, f_2, \dots, f_k\}$ được định nghĩa bởi các Schema Pydantic nghiêm ngặt $\mathcal{S}_i$:
 \begin{equation}
 \mathcal{M}(q, \mathcal{T}) \longrightarrow f_i(\mathbf{x}) \quad \text{với } \mathbf{x} \in \text{Domain}(\mathcal{S}_i)
 \end{equation}
@@ -32,72 +34,42 @@ Câu trả lời cuối cùng được suy diễn có điều kiện dựa trên
 \end{equation}
 Điều này không chứng minh tỷ lệ ảo giác bằng không; chất lượng đầu ra còn phụ thuộc vào tính đúng đắn, độ mới và tính đầy đủ của dữ liệu, cũng như cách xử lý lỗi công cụ.
 
-\subsubsection{Thuật toán Khóa Bi quan (Pessimistic Locking Algorithm)}
-Để bảo đảm tính nguyên tử và chống tranh chấp tài nguyên đồng thời khi hàng trăm người dùng cùng hỏi và giữ phòng/ghế cuối cùng, hệ thống áp dụng giải thuật giao dịch khóa bi quan:
+\noindent\textbf{Giao dịch Khóa Bi quan (Pessimistic Locking Algorithm)}\par\smallskip
+Thiết kế giao dịch dưới đây khóa dòng tồn kho, chỉ giảm số ghế khi số lượng còn đủ, rồi tạo bản ghi giữ chỗ trong cùng giao dịch. Nếu không đủ tồn kho, thao tác cập nhật không trả về dòng nào và ứng dụng không tạo bản ghi giữ chỗ. Đây là thiết kế mục tiêu; nguyên mẫu hiện tại chưa thực thi giao dịch PostgreSQL.
 
-\begin{lstlisting}[language=SQL, caption={Giao dịch Khóa Bi quan trên PostgreSQL 16}]
--- KHOI TAO GIAO DICH ACID O CAP DO READ COMMITTED
-BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
-
--- Buoc 1: Khoa dong doc quyen, chan moi tien trinh doc/ghi khac
-SELECT available_seats 
-FROM bus_trips 
-WHERE trip_id = :target_trip_id 
-FOR UPDATE;
-
--- Buoc 2: Kiem tra ton kho thuc te truoc khi tru
-IF available_seats >= :requested_seats THEN
-    -- Buoc 3: Cap nhat tru ton kho chinh xac
-    UPDATE bus_trips 
-    SET available_seats = available_seats - :requested_seats,
-        updated_at = NOW()
-    WHERE trip_id = :target_trip_id;
-
-    -- Buoc 4: Tao ban ghi giu cho tam thoi voi TTL 15 phut
-    INSERT INTO reservations (reservation_id, session_id, trip_id, seats_held, status, expires_at)
-    VALUES (gen_random_uuid(), :session_id, :target_trip_id, :requested_seats, 'HOLD', NOW() + INTERVAL '15 minutes');
-    
-    COMMIT; -- Giai phong khoa thanh cong
-ELSE
-    ROLLBACK; -- Huy giao dich, bao het cho chinh xac 100%
-END IF;
-\end{lstlisting}
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{\texttt{session\_id}, \texttt{target\_trip\_id} hoặc \texttt{target\_room\_id}, \texttt{requested\_qty}, \texttt{ttl\_minutes = 15}}
+\KwOut{\texttt{ReservationResult(status, reservation\_id, remaining\_stock)}}
+\BlankLine
+Khởi tạo giao dịch PostgreSQL ở mức \texttt{READ COMMITTED}\;
+Khóa dòng độc quyền bằng \texttt{SELECT available\_seats ... FROM resource WHERE id = target\_id FOR UPDATE}\;
+\If{$available\_seats \ge requested\_qty$}{
+    Trừ tồn kho: \texttt{remaining\_stock $\leftarrow$ available\_seats - requested\_qty}\;
+    Chèn bản ghi \texttt{HOLD} với \texttt{expires\_at = NOW() + ttl\_minutes}\;
+    \texttt{COMMIT}\;
+    Giải phóng khóa dòng\;
+    \Return{\texttt{SUCCESS(reservation\_id, remaining\_stock)}}\;
+}
+\Else{
+    \texttt{ROLLBACK}\;
+    Giải phóng khóa dòng\;
+    \Return{\texttt{OUT\_OF\_STOCK(reservation\_id = NULL, remaining\_stock = available\_seats)}}\;
+}
+\caption{Thuật toán Khóa Bi quan Đảm bảo Toàn vẹn Tồn kho (Pessimistic ACID Locking)}
+\label{algo:pessimistic_acid_locking}
+\end{algorithm}
+\noindent Chọn đúng loại tài nguyên cho mỗi yêu cầu. Ứng dụng chỉ xác nhận giữ chỗ sau \texttt{COMMIT}; lỗi thực thi dẫn đến \texttt{ROLLBACK} và không được phản hồi như một giao dịch thành công.
 
 \subsection{Giải thuật 2: Tìm kiếm Lai Đa miền với Gộp hạng Reciprocal Rank Fusion (RRF)}
 \label{subsec:algo2_hybrid_rrf}
 
-\subsubsection{Cơ sở Toán học của BM25 và Dense Cosine}
-Đối với truy vấn từ vựng $Q = \{q_1, q_2, \dots, q_n\}$ và tập tài liệu $\mathcal{D}$, điểm số xếp hạng từ vựng BM25 được tính bởi:
-\begin{equation}
-\text{Score}_{\text{BM25}}(D, Q) = \sum_{i=1}^{n} \text{IDF}(q_i) \cdot \frac{f(q_i, D) \cdot (k_1 + 1)}{f(q_i, D) + k_1 \cdot \left(1 - b + b \cdot \frac{|D|}{\text{avgdl}}\right)}
-\end{equation}
-Trong đó hàm nghịch đảo tần suất văn bản (Inverse Document Frequency) được chuẩn hóa:
-\begin{equation}
-\text{IDF}(q_i) = \ln \left( \frac{N - n(q_i) + 0.5}{n(q_i) + 0.5} + 1 \right)
-\end{equation}
-\begin{itemize}
-    \item Hệ số $k_1 = 1.5$: Điều chỉnh độ bão hòa tần suất từ trong tài liệu.
-    \item Hệ số $b = 0.75$: Chuẩn hóa theo độ dài tài liệu so với độ dài trung bình $\text{avgdl}$.
-\end{itemize}
+\noindent\textbf{Công thức và tham số cấu hình}\par\smallskip
+Các định nghĩa đầy đủ của Cosine, BM25, IDF và RRF lần lượt được trình bày tại Công thức~\eqref{eq:cosine}, \eqref{eq:bm25}, \eqref{eq:idf} và \eqref{eq:rrf} ở Chương 2. Cấu hình minh họa sử dụng $k_1=1.5$, $b=0.75$ cho BM25 và $k=60$ cho RRF~\cite{rrf}; đây không phải các tham số tối ưu được xác nhận bằng thực nghiệm.
 
-Đối với không gian ngữ nghĩa dày đặc, độ tương đồng ngữ nghĩa được đo bởi Cosine:
-\begin{equation}
-\text{Sim}_{\text{dense}}(Q, D) = \frac{\mathbf{e}_Q \cdot \mathbf{e}_D}{\|\mathbf{e}_Q\| \|\mathbf{e}_D\|}
-\end{equation}
-
-\subsubsection{Công thức Gộp hạng Tương hỗ RRF}
-Vì $\text{Score}_{\text{BM25}} \in [0, +\infty)$ và $\text{Sim}_{\text{dense}} \in [-1, 1]$ không cùng một không gian đo lường và thang đo phân phối, phương pháp cộng trọng số tuyến tính ($\alpha \cdot S_{\text{BM25}} + \beta \cdot S_{\text{dense}}$) rất nhạy cảm với dữ liệu ngoại lai và dễ bị mất ổn định. Giải thuật Reciprocal Rank Fusion (RRF) giải quyết bài toán bằng cách phi tham số hóa dựa trên thứ hạng (Rank-based Fusion):
-
-\begin{equation}
-\text{RRF\_Score}(d \in \mathcal{D}) = \sum_{m \in \{\text{BM25}, \text{Dense}\}} \frac{1}{k + r_m(d)}
-\end{equation}
-\begin{itemize}
-    \item $r_m(d) \in \{1, 2, \dots, K\}$ là vị trí thứ hạng của tài liệu $d$ trong danh sách trả về của phương pháp tìm kiếm $m$. Nếu $d$ không nằm trong top-$K$, gán $r_m(d) = \infty$.
-    \item $k = 60$ là hằng số làm mịn được sử dụng trong ví dụ này theo nghiên cứu của Cormack et al.
-\end{itemize}
-
-\subsubsection{Minh chứng Thực nghiệm Giải quyết Điểm sụp đổ Keyword Mismatch}
-Xét ví dụ thực tế khi khách hàng truy vấn: \textit{"Chính sách phòng Deluxe Ocean View"}:
+\noindent\textbf{Ví dụ tính điểm RRF}\par\smallskip
+Xét truy vấn minh họa: \textit{"Chính sách phòng Deluxe Ocean View"}:
 
 \begin{table}[H]
 \centering
@@ -113,16 +85,16 @@ Xét ví dụ thực tế khi khách hàng truy vấn: \textit{"Chính sách ph�
 \textbf{Doc C:} Chính sách hoàn hủy chung & 2 & 15 & $\frac{1}{60 + 2} + \frac{1}{60 + 15} = 0.01613 + 0.01333$ & 0.02946 (Top 3) \\
 \hline
 \end{tabular}
-\caption{Bảng Tính toán Chi tiết Điểm số RRF Minh chứng Vượt trội so với Dense Search}
+\caption{Ví dụ tính điểm RRF cho kết quả BM25 và dense retrieval}
 \label{tab:rrf_numerical_example}
 \end{table}
 
-\textbf{Phân tích kết quả:} Nếu chỉ dùng Dense Search thuần túy, Doc B (phòng Standard) sẽ bị đẩy lên vị trí Top 1 do từ khóa ngữ nghĩa "Ocean View" và "Chính sách" chiếm ưu thế, dẫn đến việc tư vấn sai mã phòng. Khi áp dụng RRF, nhờ thứ hạng tuyệt đối về từ khóa chính xác của BM25 (Rank 1), Doc A đã vươn lên vị trí Top 1 với điểm số $0.03201$, triệt tiêu hoàn toàn lỗi Keyword Mismatch.
+\textbf{Diễn giải ví dụ:} Với thứ hạng giả định trong bảng, Doc B đứng đầu danh sách dense, còn Doc A đứng đầu BM25; phép tính minh họa cho thấy cách RRF kết hợp hai thứ hạng. Đây không phải kết quả đánh giá trên tập truy vấn độc lập.
 
 \subsection{Giải thuật 3: Giải Bài toán Thỏa mãn Ràng buộc Chéo (Cross-Domain CSP Solver)}
 \label{subsec:algo3_csp_solver}
 
-Thuật toán giải bài toán ràng buộc chéo được hiện thực hóa trong module \texttt{travel\_tools.py}:
+Mã giả dưới đây mô tả cách đánh giá ràng buộc chéo; nguyên mẫu hiện tại sử dụng điều phối Python tất định và kết quả kiểm thử được nêu tại Chương 7:
 
 \begin{algorithm}[H]
 \DontPrintSemicolon
@@ -136,22 +108,23 @@ $\Delta T \leftarrow H_{\text{chk}} - H_{\text{arr}}$\;
 \BlankLine
 \eIf{$\Delta T > 3.0$}{
     $\text{is\_conflict} \leftarrow \text{TRUE}$\;
-    $\begin{aligned}
-    \text{recommendation} \leftarrow \operatorname{Format}(&
-    \text{"Xe đến lúc \%s nhưng giờ nhận phòng là \%s"}\\
-    &\text{"(Chờ \%d tiếng). Khách sạn hỗ trợ nhận phòng sớm phụ thu \%s đ"}\\
-    &\text{"hoặc giữ hành lý miễn phí tại quầy lễ tân."},\\
-    &B.T_{\text{arr}}, H.T_{\text{checkin}}, \Delta T, \text{Fee}_{\text{early}})
-    \end{aligned}$\;
+    $\text{recommendation} \leftarrow$ \texttt{Format(}\\
+    \Indp
+    \texttt{"Xe đến lúc \%s nhưng giờ nhận phòng là \%s"}\\
+    \texttt{"(Chờ \%d tiếng). Nhận phòng sớm có thể phụ thu \%s đ."}\\
+    \texttt{"Có thể cân nhắc gửi hành lý nếu dịch vụ này được hỗ trợ."}\\
+    $B.T_{\text{arr}}, H.T_{\text{checkin}}, \Delta T, \text{Fee}_{\text{early}}$\\
+    \Indm
+    \texttt{)}\;
 }{
     $\text{is\_conflict} \leftarrow \text{FALSE}$\;
     $\text{recommendation} \leftarrow \text{"Lịch trình di chuyển và lưu trú khớp hoàn hảo."}$\;
 }
-\Return{$\begin{aligned}
-\text{CrossDomainMatchResult}(&B.\text{Operator}, B.T_{\text{arr}},\\
-&H.\text{Name}, H.T_{\text{checkin}}, \Delta T,\\
-&\text{is\_conflict}, \text{recommendation})
-\end{aligned}$}\;
+\Return{$\text{CrossDomainMatchResult}($\\
+\Indp
+$B.\text{Operator}, B.T_{\text{arr}}, H.\text{Name},$\\
+$H.T_{\text{checkin}}, \Delta T, \text{is\_conflict},$\\
+$\text{recommendation})$}\;
 \caption{Thuật toán Đánh giá Ràng buộc Thời gian Chéo (Cross-Domain Temporal CSP)}
 \label{algo:csp_solver}
 \end{algorithm}

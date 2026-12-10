@@ -6,62 +6,27 @@ Hệ thống tuân thủ nguyên lý Kỹ nghệ Hợp đồng Dữ liệu (Cont
 \subsection{Lược đồ Cơ sở Dữ liệu Quan hệ (Relational Schema -- PostgreSQL 16)}
 \label{subsec:relational_ddl}
 
-Hệ thống triển khai 4 bảng cốt lõi phục vụ lưu trữ tồn kho, giữ chỗ giao dịch và hồ dữ liệu:
+Lược đồ khái niệm gồm bốn bảng. Bảng~\ref{tab:travel_database_overview} nêu khóa chính, các trường tiêu biểu và vai trò; DDL đầy đủ, bao gồm các kiểu dữ liệu, giá trị mặc định và khóa ngoại, được giữ tại Listing~\ref{lst:ddl_travel} trong Phụ lục A.
 
-\begin{lstlisting}[language=SQL, caption={Đặc tả DDL Cơ sở Dữ liệu PostgreSQL}]
-CREATE TABLE IF NOT EXISTS hotel_rooms (
-    room_id VARCHAR(50) PRIMARY KEY,
-    hotel_name VARCHAR(255) NOT NULL,
-    location VARCHAR(255) NOT NULL,
-    room_type VARCHAR(100) NOT NULL,
-    price_per_night BIGINT NOT NULL,
-    available_rooms INTEGER DEFAULT 0,
-    early_checkin_fee BIGINT DEFAULT 200000,
-    pet_allowed BOOLEAN DEFAULT FALSE,
-    cancellation_policy TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS bus_trips (
-    trip_id VARCHAR(50) PRIMARY KEY,
-    operator_name VARCHAR(100) NOT NULL,
-    origin VARCHAR(100) NOT NULL,
-    destination VARCHAR(100) NOT NULL,
-    bus_type VARCHAR(100) NOT NULL,
-    departure_time TIMESTAMP WITH TIME ZONE NOT NULL,
-    arrival_time TIMESTAMP WITH TIME ZONE NOT NULL,
-    pickup_point VARCHAR(255) NOT NULL,
-    fare_vnd BIGINT NOT NULL,
-    available_seats INTEGER DEFAULT 0,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS travel_intents_lake (
-    intent_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    session_id VARCHAR(100) NOT NULL,
-    origin VARCHAR(100),
-    destination VARCHAR(100),
-    preferred_bus_type VARCHAR(100),
-    group_size INTEGER DEFAULT 1,
-    special_requirements JSONB DEFAULT '[]'::jsonb,
-    cleaned_query TEXT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS reservations (
-    reservation_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    session_id VARCHAR(100) NOT NULL,
-    trip_id VARCHAR(50) REFERENCES bus_trips(trip_id),
-    room_id VARCHAR(50) REFERENCES hotel_rooms(room_id),
-    seats_held INTEGER DEFAULT 0,
-    rooms_held INTEGER DEFAULT 0,
-    status VARCHAR(50) DEFAULT 'HOLD',
-    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-\end{lstlisting}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.3cm}|X|p{3.1cm}|}
+\hline
+\textbf{Bảng} & \textbf{Khóa chính} & \textbf{Trường tiêu biểu} & \textbf{Vai trò} \\
+\hline
+\texttt{hotel\_rooms} & \texttt{room\_id} & \texttt{hotel\_name}, \texttt{location}, \texttt{room\_type}, \texttt{price\_per\_night}, \texttt{available\_rooms}, \texttt{early\_checkin\_fee}, \texttt{pet\_allowed}, \texttt{cancellation\_policy}, \texttt{created\_at}, \texttt{updated\_at} & Tồn kho và thuộc tính lưu trú. \\
+\hline
+\texttt{bus\_trips} & \texttt{trip\_id} & \texttt{operator\_name}, \texttt{origin}, \texttt{destination}, \texttt{bus\_type}, \texttt{departure\_time}, \texttt{arrival\_time}, \texttt{pickup\_point}, \texttt{fare\_vnd}, \texttt{available\_seats}, \texttt{created\_at}, \texttt{updated\_at} & Lịch trình và tồn kho phương tiện. \\
+\hline
+\texttt{travel\_intents\_lake} & \texttt{intent\_id} & \texttt{session\_id}, \texttt{origin}, \texttt{destination}, \texttt{preferred\_bus\_type}, \texttt{group\_size}, \texttt{special\_requirements}, \texttt{cleaned\_query}, \texttt{created\_at} & Ý định đã làm sạch phục vụ phân tích. \\
+\hline
+\texttt{reservations} & \texttt{reservation\_id} & \texttt{session\_id}, \texttt{trip\_id}, \texttt{room\_id}, \texttt{seats\_held}, \texttt{rooms\_held}, \texttt{status}, \texttt{expires\_at}, \texttt{created\_at} & Bản ghi giữ chỗ và khóa ngoại tới tồn kho. \\
+\hline
+\end{tabularx}
+\caption{Tóm tắt các bảng dữ liệu trong lược đồ du lịch}
+\label{tab:travel_database_overview}
+\end{table}
 
 \subsection{Cấu trúc Bộ sưu tập Vector Qdrant (Hybrid Collection)}
 \label{subsec:qdrant_collection}
@@ -78,7 +43,7 @@ CREATE TABLE IF NOT EXISTS reservations (
 
 Để bảo đảm tính tương thích ngược và ngăn chặn dữ liệu bẩn xâm nhập vào hệ thống, toàn bộ request và response được kiểm thực thông qua Pydantic v2:
 
-\begin{lstlisting}[language=Python, caption={Khuôn mẫu Pydantic v2 Kiểm thực Dữ liệu}]
+\begin{lstlisting}[language=Python, caption={Khuôn mẫu Pydantic v2 Kiểm thực Dữ liệu},label={lst:chat_response}]
 class ChatRequest(BaseModel):
     session_id: str = Field(..., description="Dinh danh duy nhat cua phien hoi thoai")
     message: str = Field(..., description="Noi dung tin nhan tu nguoi dung")
@@ -91,7 +56,7 @@ class ActionDTO(BaseModel):
 class ChatResponse(BaseModel):
     session_id: str
     reply: str = Field(..., description="Noi dung phan hoi Markdown chuan xac khong ao giac")
-    intent_detected: str = Field(..., description="Y dinh: BUS_ONLY, HOTEL_ONLY, COMBO_INQUIRY")
+    intent_detected: Literal["BUS_ONLY", "HOTEL_ONLY", "COMBO_INQUIRY", "POLICY_QA"]
     actions: List[ActionDTO] = Field(default_factory=list)
     latency_ms: Optional[int] = Field(None, description="Do tre xu ly tinh bang mili-giay")
 \end{lstlisting}

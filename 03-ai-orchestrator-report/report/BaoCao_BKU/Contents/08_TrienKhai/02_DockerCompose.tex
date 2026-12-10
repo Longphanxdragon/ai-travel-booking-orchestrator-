@@ -1,7 +1,8 @@
-\section{Triển khai với Docker Compose}
-Hệ thống được Container hóa với 3 khối chính:
+\section{Kiến trúc triển khai mục tiêu với Docker Compose}
+Mô hình triển khai mục tiêu gồm ba dịch vụ:
 \begin{enumerate}
-    \item \texttt{qdrant-server}: Vector Database phục vụ Hybrid Search.
-    \item \texttt{postgres-db}: Cơ sở dữ liệu quan hệ phục vụ Function Calling.
-    \item \texttt{ai-agent-api}: Tiến trình FastAPI chạy LangGraph điều khiển hội thoại.
+    \item \texttt{qdrant-server}: dịch vụ vector phục vụ truy xuất chính sách.
+    \item \texttt{postgres-db}: cơ sở dữ liệu quan hệ cho dữ liệu nghiệp vụ.
+    \item \texttt{ai-agent-api}: ứng dụng FastAPI tiếp nhận và xử lý yêu cầu.
 \end{enumerate}
+Đây là cấu hình triển khai mục tiêu, không phải bằng chứng rằng các container này đã được vận hành trong nguyên mẫu. Phiên bản hiện tại dùng luồng Python tất định cùng dữ liệu trong bộ nhớ; tích hợp PostgreSQL, Qdrant và LangGraph cần được triển khai và kiểm thử trước khi xem là dịch vụ đang hoạt động.

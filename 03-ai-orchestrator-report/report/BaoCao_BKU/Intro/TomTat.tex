@@ -1,14 +1,14 @@
 \section*{Tóm tắt nội dung (Vietnamese Abstract)}
 \addcontentsline{toc}{section}{Tóm tắt nội dung}
 
-Sự bùng nổ của Mô hình Ngôn ngữ Lớn (LLMs) và công nghệ Sinh văn bản tăng cường truy xuất (RAG) đã mở ra tiềm năng to lớn trong việc tự động hóa dịch vụ tư vấn khách hàng. Tuy nhiên, khi áp dụng vào các nghiệp vụ đòi hỏi tính chính xác tuyệt đối và logic ràng buộc phức tạp như đặt vé xe khách và phòng khách sạn, RAG nguyên bản (Native RAG) bộc lộ ba điểm yếu chí mạng: ảo giác (hallucination) trước dữ liệu thay đổi theo thời gian thực, sai lệch khi truy xuất các từ khóa ngách (Keyword Mismatch), và không có khả năng tự động xử lý các ràng buộc chéo về thời gian lịch trình.
+Mô hình Ngôn ngữ Lớn và công nghệ sinh văn bản tăng cường truy xuất (RAG) có thể hỗ trợ tự động hóa tư vấn khách hàng. Với nghiệp vụ du lịch, cần phân biệt việc tra cứu chính sách với xác nhận tồn kho động, đồng thời xem xét các ràng buộc giữa lịch trình di chuyển và lưu trú.
 
-Đồ án này đề xuất một kiến trúc lõi Trí tuệ Nhân tạo thế hệ mới nhằm triệt tiêu hoàn toàn các giới hạn trên. Cụ thể, giải pháp tích hợp ba công nghệ mũi nhọn (Micro-technologies):
-\textbf{(1) Hybrid Search (Tìm kiếm lai):} Kết hợp thuật toán BM25 và vector nhúng (Dense Embedding) cùng kỹ thuật gộp hạng Reciprocal Rank Fusion (RRF) để tăng độ chính xác khi truy xuất mã phòng khách sạn hay tên nhà xe địa phương.
-\textbf{(2) Function Calling (Gọi hàm thời gian thực):} Chuyển ý định người dùng thành lời gọi công cụ có cấu trúc để truy vấn dữ liệu ghế trống/phòng trống, giảm nguy cơ tạo thông tin tồn kho không có căn cứ.
-\textbf{(3) Multi-Agent Orchestration (Điều phối đa tác tử):} Phối hợp Tác tử Điều phối, Tác tử Xe khách và Tác tử Khách sạn để kiểm tra các ràng buộc thời gian giữa di chuyển và lưu trú.
+Đồ án trình bày kiến trúc đề xuất gồm ba thành phần:
+\textbf{(1) Hybrid Search:} Kết hợp BM25, dense retrieval và Reciprocal Rank Fusion (RRF) để truy xuất chính sách và thuật ngữ chuyên ngành.
+\textbf{(2) Function Calling:} Sử dụng giao diện công cụ có cấu trúc để tra cứu thông tin thay đổi, thay vì tự suy đoán tồn kho.
+\textbf{(3) Điều phối đa tác tử:} Phối hợp các bước tra cứu phương tiện, lưu trú và đối chiếu ràng buộc.
 
-Bộ kiểm thử tự động hiện bao phủ các luồng tra cứu, ẩn danh hóa PII, Hybrid Search, điều phối ràng buộc chéo và giữ chỗ. Các chỉ số đánh giá định lượng như NDCG@10, RAGAS và phân vị độ trễ chưa được đo trong phiên bản báo cáo này; vì vậy chưa đưa ra kết luận so sánh hiệu năng.
+Nguyên mẫu hiện thực là luồng Python tất định; dữ liệu mẫu và Hybrid Search chạy trong bộ nhớ. Bộ kiểm thử tự động bao phủ các ca chức năng về tra cứu, ẩn danh hóa dữ liệu, xếp hạng tìm kiếm, điều phối và giữ chỗ mô phỏng. PostgreSQL, Qdrant và LangGraph chưa được xác nhận là tích hợp đang chạy trong nguyên mẫu. Các chỉ số NDCG@10, RAGAS và phân vị độ trễ chưa được đo; do đó báo cáo không đưa ra kết luận benchmark hoặc so sánh hiệu năng.
 
 \textbf{Từ khóa:} Trí tuệ Nhân tạo, Xử lý Ngôn ngữ Tự nhiên (NLP), LLMs, Hybrid Search, RRF, BM25, Function Calling, Multi-Agent Systems, Chain-of-Thought, Chống ảo giác (Hallucination Mitigation).
 
@@ -16,13 +16,13 @@ Bộ kiểm thử tự động hiện bao phủ các luồng tra cứu, ẩn dan
 \section*{Abstract (English Abstract)}
 \addcontentsline{toc}{section}{Abstract}
 
-The rapid advancement of Large Language Models (LLMs) and Retrieval-Augmented Generation (RAG) has unlocked immense potential in automating customer service. However, when applied to mission-critical domains that demand strict logical constraints and real-time accuracy, such as bus and hotel booking, Native RAG reveals three fatal flaws: hallucination regarding real-time dynamic data, keyword mismatch for domain-specific terminology, and the inability to automatically resolve temporal cross-constraints.
+This thesis studies an AI-assisted travel consultation system for combining passenger transport and accommodation services. It discusses three design challenges: verifying dynamic inventory against an authoritative source, retrieving domain-specific terms, and checking constraints between travel schedules and accommodation conditions.
 
-This thesis proposes a next-generation Artificial Intelligence architecture designed to completely eradicate these limitations. The solution integrates three cutting-edge micro-technologies:
-\textbf{(1) Hybrid Search:} Combines BM25 with dense-vector retrieval and Reciprocal Rank Fusion (RRF) to improve retrieval for specific hotel room codes and local bus operators.
-\textbf{(2) Function Calling (Tool Use):} Maps user intent to structured tool calls that query seat and room availability, grounding inventory responses in retrieved data.
-\textbf{(3) Multi-Agent Orchestration:} Coordinates a central Orchestrator with Bus and Hotel agents to check temporal constraints between travel and accommodation.
+The proposed architecture combines:
+\textbf{(1) Hybrid Search:} BM25 and dense retrieval with Reciprocal Rank Fusion (RRF) for policy and domain-term retrieval.
+\textbf{(2) Structured Tool Access:} A design for querying changing inventory from an authoritative source rather than inferring availability from free-form text.
+\textbf{(3) State-based Orchestration:} A design for coordinating transport and accommodation lookups and checking cross-domain constraints.
 
-The automated test suite covers lookup, PII anonymization, Hybrid Search, cross-domain orchestration, and reservation flows. Quantitative metrics such as NDCG@10, RAGAS, and latency percentiles have not yet been measured; no comparative performance claim is made in this report.
+The current prototype uses deterministic Python orchestration and in-memory sample data. Its automated tests cover lookup, PII anonymization, Hybrid Search, cross-domain orchestration, and simulated reservation flows. PostgreSQL, Qdrant, and LangGraph are target architecture components, not confirmed integrations in the prototype. Metrics such as NDCG@10, RAGAS, and latency percentiles have not been measured; this report therefore makes no benchmark or comparative performance claim.
 
 \textbf{Keywords:} Artificial Intelligence, Natural Language Processing (NLP), LLMs, Hybrid Search, RRF, BM25, Function Calling, Multi-Agent Systems, Chain-of-Thought, Hallucination Mitigation.

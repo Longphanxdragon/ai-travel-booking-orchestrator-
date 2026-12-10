@@ -2,13 +2,38 @@
 
 Bộ kiểm thử tự động được lưu tại \texttt{02-core-microservices/backend/tests/test\_core\_system.py} và chạy bằng \texttt{pytest tests/test\_core\_system.py}. Các kiểm thử sử dụng dữ liệu mẫu trong bộ nhớ; chúng không phải phép đo tải trên PostgreSQL hoặc môi trường triển khai production.
 
-Các nhóm kịch bản bao gồm:
-\begin{itemize}
-    \item Tương thích các trường Pydantic và ẩn danh hóa số điện thoại, email, CCCD.
-    \item Tra cứu xe đơn miền và xử lý combo xe--khách sạn với tình huống xe đến lúc 06{:}15, giờ nhận phòng 14{:}00.
-    \item Kiểm tra xếp hạng RRF cho mã phòng cụ thể và truy xuất đồng nghĩa.
-    \item Giữ chỗ khi tồn kho đủ và từ chối yêu cầu vượt tồn kho.
-    \item Kiểm tra guardrails, circuit breaker, rate limiter và luồng API/telemetry.
-\end{itemize}
-
 Không có tập benchmark tải, phép đo phân vị độ trễ hoặc đánh giá RAGAS được cung cấp trong phiên bản này. Vì vậy, kết quả dưới đây chỉ phản ánh các ca kiểm thử chức năng đã triển khai.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{|p{2.3cm}|p{5.4cm}|X|p{1.6cm}|}
+\hline
+\textbf{Nhóm} & \textbf{Tên kiểm thử} & \textbf{Điều kiện/kịch bản được kiểm tra} & \textbf{Kết quả} \\
+\hline
+Hợp đồng dữ liệu & \path{test_pydantic_schemas_backward_compatibility} & Khởi tạo các schema và xác nhận các trường cần thiết cùng giá trị mặc định. & Đạt \\
+\hline
+Quyền riêng tư & \path{test_pii_anonymization_privacy} & Che số điện thoại, email và số định danh theo các mẫu trong kiểm thử. & Đạt \\
+\hline
+Điều phối & \path{test_orchestrator_cross_domain_reasoning_and_csp} & Dữ liệu mẫu xe--lưu trú có khoảng chờ; phản hồi cần nêu cảnh báo và phương án. & Đạt \\
+\hline
+Điều phối & \path{test_orchestrator_bus_only_flow} & Tra cứu phương tiện đơn miền từ dữ liệu mẫu. & Đạt \\
+\hline
+Hybrid Search & \path{test_hybrid_search_rrf_precision_over_dense_alone} & Truy vấn chính xác cần xếp tài liệu Deluxe mẫu ở vị trí đầu. & Đạt \\
+\hline
+Hybrid Search & \path{test_hybrid_search_dense_synonym_recall} & Truy vấn từ đồng nghĩa cần tìm được lựa chọn lưu trú mẫu. & Đạt \\
+\hline
+Giữ chỗ mô phỏng & \path{test_acid_pessimistic_locking_concurrency} & Hai yêu cầu tuần tự trên tồn kho trong bộ nhớ; yêu cầu vượt số ghế còn lại bị từ chối. Không phải kiểm thử đồng thời PostgreSQL. & Đạt \\
+\hline
+Guardrail & \path{test_token_budget_guard_prompt_injection} & Phát hiện đầu vào mẫu thuộc nhóm prompt injection. & Đạt \\
+\hline
+Guardrail & \path{test_sliding_window_rate_limiter} & Hai yêu cầu được chấp nhận và yêu cầu tiếp theo trong cửa sổ bị giới hạn. & Đạt \\
+\hline
+Guardrail & \path{test_circuit_breaker_fail_fast} & Bộ ngắt mạch chuyển trạng thái sau ngưỡng lỗi cấu hình. & Đạt \\
+\hline
+Tích hợp API & \path{test_api_chat_and_telemetry_flow} & Kiểm tra health check, endpoint chat và endpoint metrics qua ASGI test client. & Đạt \\
+\hline
+\end{tabularx}
+\caption{Danh mục 11 kiểm thử chức năng trong bộ kiểm thử hiện tại}
+\label{tab:functional_test_inventory}
+\end{table}

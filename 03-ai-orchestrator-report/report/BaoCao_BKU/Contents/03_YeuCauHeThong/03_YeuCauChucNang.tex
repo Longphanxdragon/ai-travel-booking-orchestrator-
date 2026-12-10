@@ -13,26 +13,24 @@ Hệ thống được thiết kế dưới dạng một Vi dịch vụ Trí tu�
 \hline
 \textbf{Mã FR} & \textbf{Tên Chức năng} & \textbf{Mô tả Nghiệp vụ Chi tiết} & \textbf{Ưu tiên} \\
 \hline
-\textbf{FR-01} & Tiếp nhận \& Ẩn danh hóa PII đa kênh & Tiếp nhận webhook/RESTful request từ các kênh mạng xã hội (Facebook, Zalo, Webchat). Tự động chạy thuật toán Regex tất định ẩn danh hóa toàn bộ SĐT (ví dụ: \texttt{0901234567} thành \texttt{090****567}) và email trước khi xử lý hoặc ghi log. & MUST \\
+\textbf{FR-01} & Tiếp nhận \& Ẩn danh hóa PII đa kênh & Tiếp nhận yêu cầu từ các kênh được hỗ trợ và làm sạch dữ liệu cá nhân trước khi xử lý hoặc ghi log. & MUST \\
 \hline
-\textbf{FR-02} & Phân loại Ý định Hội thoại (Intent Classification) & Phân rã câu hỏi tự nhiên của người dùng thành 4 miền ý định chuẩn tắc: \texttt{BUS\_ONLY}, \texttt{HOTEL\_ONLY}, \texttt{COMBO\_INQUIRY}, hoặc \texttt{POLICY\_QA}. & MUST \\
+\textbf{FR-02} & Phân loại Ý định Hội thoại (Intent Classification) & Nhận diện nhu cầu tìm phương tiện, lưu trú, dịch vụ kết hợp hoặc thông tin chính sách từ câu hỏi tự nhiên. & MUST \\
 \hline
-\textbf{FR-03} & Tra cứu Tồn kho Xe khách Thời gian thực & Dịch ý định người dùng thành tham số Pydantic (\texttt{BusSearchCriteria}). Gọi API/SQL truy vấn trực tiếp bảng \texttt{bus\_trips} trên PostgreSQL, bảo đảm không bị ảo giác tồn kho. & MUST \\
+\textbf{FR-03} & Tra cứu Tồn kho Xe khách Thời gian thực & Tra cứu chuyến xe và thông tin tồn kho theo các tiêu chí do người dùng cung cấp. & MUST \\
 \hline
-\textbf{FR-04} & Tra cứu Khách sạn \& Chính sách Lai (Hybrid Search) & Truy vấn phòng trống qua Pydantic (\texttt{HotelSearchCriteria}) đồng thời truy xuất văn bản cẩm nang/chính sách qua Hybrid Search (BM25 + Dense RRF) trên Qdrant. & MUST \\
+\textbf{FR-04} & Tra cứu Khách sạn \& Chính sách Lai (Hybrid Search) & Tra cứu lựa chọn lưu trú và thông tin chính sách liên quan đến yêu cầu của khách hàng. & MUST \\
 \hline
-\textbf{FR-05} & Suy luận Ràng buộc Chéo \& Đàm phán Lệch giờ & Tính toán độ lệch thời gian $\Delta T = T_{\text{checkin}} - T_{\text{arr}}$. Nếu $\Delta T > 3$ giờ, tự động tìm chính sách nhận phòng sớm hoặc giữ hành lý để đưa ra khuyến nghị thông minh. & MUST \\
+\textbf{FR-05} & Suy luận Ràng buộc Chéo \& Đàm phán Lệch giờ & Đối chiếu lịch trình di chuyển với điều kiện lưu trú và thông báo các xung đột hoặc phương án khả dụng. & MUST \\
 \hline
-\textbf{FR-06} & Khóa Giữ chỗ Tạm thời An toàn (ACID Holding) & Thực thi giao dịch khóa bi quan (\texttt{SELECT ... FOR UPDATE}) trên PostgreSQL, trừ tồn kho và tạo bản ghi giữ chỗ tạm thời có thời hạn tự hủy (TTL = 15 phút). & SHOULD \\
+\textbf{FR-06} & Khóa Giữ chỗ Tạm thời An toàn (ACID Holding) & Cho phép tạo yêu cầu giữ chỗ tạm thời khi tài nguyên còn khả dụng và xử lý từ chối khi không đủ tồn kho. & SHOULD \\
 \hline
-\textbf{FR-07} & Trích xuất Tri thức Bánh đà Dữ liệu ngầm & Chạy tác vụ ngầm (FastAPI BackgroundTasks) trích xuất ý định tinh khiết (\texttt{CleanedTravelIntent}) lưu vào Data Lake mà không làm tăng độ trễ trả lời khách hàng. & SHOULD \\
+\textbf{FR-07} & Trích xuất Tri thức Bánh đà Dữ liệu ngầm & Lưu trữ ý định đã làm sạch phục vụ phân tích theo chính sách lưu trữ và quyền riêng tư. & SHOULD \\
 \hline
 \end{tabular}
 \caption{Bảng Danh mục Yêu cầu Chức năng Hệ thống}
 \label{tab:functional_requirements}
+\label{tab:fr02_intent}
 \end{table}
 
-\subsection{Tổng quan ca sử dụng}
-\label{subsec:use_case_specs_overview}
-
-Các yêu cầu chức năng được mã hóa thành FR-01 đến FR-07 trong bảng~\ref{tab:functional_requirements}. Danh mục ca sử dụng UC-01 đến UC-07 và đặc tả chi tiết từng luồng nghiệp vụ được trình bày thống nhất tại Chương~\ref{chap:dac_ta_use_case}; Chương này không lặp lại các mã UC để tránh trùng lặp và sai lệch giữa các phần.
+Các yêu cầu chức năng được mã hóa thành FR-01 đến FR-07 trong Bảng~\ref{tab:functional_requirements}. Danh mục và đặc tả ca sử dụng được trình bày thống nhất tại Chương~\ref{chap:dac_ta_use_case}.

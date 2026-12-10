@@ -54,12 +54,6 @@
 \newtheorem{lemma}[proposition]{{\bf Bổ đề}}
 \theoremstyle{definition}
 \newtheorem{exer}{Bài toán}
-\addtocontents{toc}{\protect\thispagestyle{empty}}
-% Remove page number in contents page. 
-\addtocontents{lof}{\protect\thispagestyle{empty}}
-% Remove page number in list of figure page. 
-\addtocontents{lot}{\protect\thispagestyle{empty}}
-% Remove page number in list of table page. 
 \def\thesislayout{	% A4: 210 × 297
 	\geometry{
 		a4paper,
@@ -98,6 +92,8 @@ tabsize=2,
 captionpos=b,
 breaklines=true,
 breakatwhitespace=true,
+ literate={á}{{á}}1 {í}{{í}}1 {ủ}{{ủ}}1 {ụ}{{ụ}}1
+          {đ}{{đ}}1 {ị}{{ị}}1 {ó}{{ó}}1 {ò}{{ò}}1 {ạ}{{ạ}}1,
 escapeinside={},
 keywordstyle={},
 morekeywords={},
@@ -134,20 +130,16 @@ texcl=false
 
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0.3pt}
+\fancypagestyle{frontmatter}{
+  \fancyhf{}
+  \fancyfoot[R]{\scriptsize Trang \thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
 
 %%%
-\setcounter{secnumdepth}{4}
-\setcounter{tocdepth}{3}
-\makeatletter
-\newcounter {subsubsubsection}[subsubsection]
-\renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
-\newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}%
-                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
-                                     {1.5ex \@plus .2ex}%
-                                     {\normalfont\normalsize\bfseries}}
-\newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
-\newcommand*{\subsubsubsectionmark}[1]{}
-\makeatother
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
 
 \everymath{\color{black}}%make in-line maths symbols blue to read/check easily
 
@@ -161,7 +153,6 @@ texcl=false
 \thesislayout
 
 
-\fancypagestyle{plain}{\pagestyle{fancy}}
 \makeatletter
 \@ifundefined{chapter}{
   \newcounter{chapter}
@@ -221,6 +212,7 @@ texcl=false
 \textbf{\Large THƯ KÝ:} & {\Large \textbf{................................................}} \\[0.4cm]
 \multicolumn{2}{c}{\textbf{\Large ---o0o---}} \\[0.4cm]
 \textbf{\Large SVTH:} & {\Large \textbf{Phan Thành Long}} \\[0.3cm]
+\textbf{\Large MSSV:} & {\Large \textbf{[Điền MSSV]}} \\[0.3cm]
 \end{tabular}
 \end{center}
 
@@ -234,6 +226,7 @@ texcl=false
 \newpage
 %%%%%%%%%%%%%%%%%INTRO%%%%%%%%%%%%%%%%%%%
 \pagenumbering{roman}
+\pagestyle{frontmatter}
 \input{Intro/LoiCamOn}
 \input{Intro/LoiCamDoan}
 \input{Intro/TomTat}
@@ -243,8 +236,10 @@ texcl=false
 \listoffigures
 \newpage
 \listoftables
-\newpage
+\clearpage
 \pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{fancy}
 
 %%%%%%%%%%%%%%%%%CONTENTS%%%%%%%%%%%%%%%%%%%
 \input{Contents/01_GioiThieu/main}

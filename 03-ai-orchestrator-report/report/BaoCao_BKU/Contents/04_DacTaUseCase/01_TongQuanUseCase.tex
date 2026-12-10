@@ -1,7 +1,7 @@
 \section{Tổng quan Mô hình Ca Sử dụng (Use Case Model Overview)}
 \label{sec:tong_quan_use_case}
 
-Mô hình Ca Sử dụng (Use Case Model) đóng vai trò là cầu nối cốt lõi giữa các yêu cầu nghiệp vụ đã phân tích ở Chương 3 và các quyết định thiết kế kiến trúc ở Chương 5. Đối với một hệ thống hội thoại hướng tác vụ kết hợp thương mại đa kênh (Omnichannel Task-Oriented AI), mô hình ca sử dụng không chỉ phản ánh tương tác giữa người dùng cuối với phần mềm, mà còn đặc tả sự phối hợp động giữa các tác tử trí tuệ nhân tạo (AI Agents) và các tác nhân nghiệp vụ phía doanh nghiệp.
+Mô hình Ca Sử dụng (Use Case Model) là cầu nối giữa các yêu cầu nghiệp vụ ở Chương 3 và các quyết định thiết kế ở Chương 5. Mô hình dưới đây tập trung vào mục tiêu của khách hàng và người phụ trách; các thành phần kỹ thuật được trình bày ở những chương thiết kế và hiện thực.
 
 \subsection{Xác định Các Tác nhân Hệ thống (Actors Identification)}
 \label{subsec:actors_identification}
@@ -16,17 +16,17 @@ Hệ thống xác định 3 nhóm tác nhân chính tham gia vào các tiến tr
         \item Không cần cài đặt bất kỳ ứng dụng chuyên biệt nào hay thao tác trên các giao diện phức tạp.
     \end{itemize}
 
-    \item \textbf{Chủ Doanh nghiệp / Nhân viên Vận hành (Business Owner / Operator / Receptionist):}
+    \item \textbf{Chủ Doanh nghiệp / Nhân viên Vận hành:}
     \begin{itemize}
-        \item Là chủ các chuỗi homestay, khách sạn địa phương hoặc nhân viên phòng vé của các nhà xe đối tác.
-        \item Tiếp nhận các thông báo đơn đặt chỗ nóng (Hot Leads / Confirmed Holds) được AI chuyển tiếp tức thời qua các kênh tin nhắn cá nhân (Telegram Bot, Zalo, hoặc Facebook Page Inbox).
-        \item Có quyền can thiệp vào luồng chat (Human Takeover) hoặc xác nhận chốt đơn bằng một thao tác bấm nút hoặc phản hồi tin nhắn trực tiếp trên điện thoại di động mà không cần sử dụng máy tính hay Web App.
+        \item Là người phụ trách dịch vụ lưu trú, phương tiện hoặc tư vấn khách hàng.
+        \item Tiếp nhận yêu cầu cần xác minh, xác nhận hoặc hỗ trợ trực tiếp.
+        \item Cập nhật kết quả xử lý để khách hàng biết bước tiếp theo.
     \end{itemize}
 
-    \item \textbf{Hệ thống Ngoại vi (External Travel Systems / Adapters):}
+    \item \textbf{Đơn vị cung cấp dịch vụ:}
     \begin{itemize}
-        \item Bao gồm các nền tảng phân phối vé xe (VeXeRe API / Web Adapter) và các hệ thống quản lý phòng khách sạn (PMS / CSDL nội bộ PostgreSQL).
-        \item Cung cấp trạng thái tồn kho thời gian thực (số ghế trống, hạng phòng, giá cước) và thực thi các giao dịch giữ chỗ có điều kiện.
+        \item Bao gồm các nhà cung cấp phương tiện và cơ sở lưu trú.
+        \item Xác nhận tình trạng dịch vụ, điều kiện đặt chỗ và các chính sách áp dụng.
     \end{itemize}
 \end{enumerate}
 
@@ -35,45 +35,55 @@ Hệ thống xác định 3 nhóm tác nhân chính tham gia vào các tiến tr
 
 Toàn bộ các ca sử dụng của hệ thống được phân rã thành 5 phân nhóm nghiệp vụ logic:
 \begin{enumerate}
-    \item \textit{Phân nhóm Tiếp nhận \& Bảo vệ Quyền riêng tư (Security \& Ingestion)}: UC-01.
-    \item \textit{Phân nhóm Tư vấn \& Tra cứu Nghiệp vụ (Consultation \& Retrieval)}: UC-02, UC-03.
-    \item \textit{Phân nhóm Điều phối Đa Tác tử \& Giải quyết Lệch giờ (Multi-Agent CSP)}: UC-04.
-    \item \textit{Phân nhóm Giao dịch An toàn \& Giữ chỗ (ACID Reservation)}: UC-05.
-    \item \textit{Phân nhóm Thông báo Tin nhắn \& Bánh đà Dữ liệu (ChatOps \& Data Flywheel)}: UC-06, UC-07.
+    \item \textit{Tiếp nhận yêu cầu và bảo vệ thông tin cá nhân}: UC-01.
+    \item \textit{Tư vấn phương tiện và lưu trú}: UC-02, UC-03.
+    \item \textit{Tư vấn lịch trình kết hợp}: UC-04.
+    \item \textit{Tiếp nhận yêu cầu giữ chỗ}: UC-05.
+    \item \textit{Hỗ trợ người phụ trách và tổng hợp nhu cầu}: UC-06, UC-07.
 \end{enumerate}
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-    scale=0.88, every node/.style={transform shape},
-    font=\small\sffamily,
-    actor/.style={draw, thick, circle, minimum size=0.8cm, align=center, fill=blue!10},
-    usecase/.style={draw, thick, ellipse, minimum width=3.4cm, minimum height=0.9cm, align=center, fill=yellow!15},
-    systembox/.style={draw, thick, dashed, rectangle, rounded corners=6pt, fill=gray!5, inner sep=15pt}
+    scale=0.82, every node/.style={transform shape},
+    font=\scriptsize\sffamily,
+    usecase/.style={draw, thick, ellipse, minimum width=3.1cm, minimum height=0.82cm, align=center, fill=yellow!15},
+    systembox/.style={draw, thick, dashed, rectangle, rounded corners=6pt, fill=gray!5, inner sep=18pt}
 ]
 
-% Biên giới hệ thống (System Boundary)
-\node[systembox, minimum width=10.5cm, minimum height=14.0cm, label={[anchor=north, yshift=-0.2cm]\textbf{\large HỆ THỐNG AI TRAVEL BOOKING ORCHESTRATOR}}] (sys) at (4.5, -4.8) {};
+\node[systembox, minimum width=10.8cm, minimum height=16.2cm,
+      label={[anchor=south,yshift=1.2cm]\textbf{\large HỆ THỐNG AI TRAVEL BOOKING ORCHESTRATOR}}] (sys) at (4.8,-5.7) {};
 
-% Các Tác nhân (Actors)
-\node[actor] (user) at (-1.8, -3.0) {};
-\node[below=0.1cm of user] {\textbf{Khách hàng}};
+\node[coordinate] (user) at (-1.8,-4.1) {};
+\draw[thick] (-1.8,-3.5) circle (0.22);
+\draw[thick] (-1.8,-3.72)--(-1.8,-4.45);
+\draw[thick] (-2.22,-4.05)--(-1.8,-3.98)--(-1.38,-4.05);
+\draw[thick] (-1.8,-4.45)--(-2.15,-4.95)--(-1.45,-4.95);
+\node at (-1.8,-5.25) {\textbf{Khách hàng}};
 
-\node[actor] (owner) at (10.8, -3.0) {};
-\node[below=0.1cm of owner] {\textbf{Chủ Doanh nghiệp}};
+\node[coordinate] (owner) at (11.4,-1.8) {};
+\draw[thick] (11.4,-1.2) circle (0.22);
+\draw[thick] (11.4,-1.42)--(11.4,-2.15);
+\draw[thick] (10.98,-1.75)--(11.4,-1.68)--(11.82,-1.75);
+\draw[thick] (11.4,-2.15)--(11.05,-2.65)--(11.75,-2.65);
+\node at (11.4,-3.0) {\textbf{Chủ Doanh nghiệp}};
 
-\node[actor] (ext) at (10.8, -8.0) {};
-\node[below=0.1cm of ext, align=center] {\textbf{Hệ thống Ngoại vi}\\\scriptsize (VeXeRe / PostgreSQL)};
+\node[coordinate] (ext) at (11.4,-9.2) {};
+\draw[thick] (11.4,-8.6) circle (0.22);
+\draw[thick] (11.4,-8.82)--(11.4,-9.55);
+\draw[thick] (10.98,-9.15)--(11.4,-9.08)--(11.82,-9.15);
+\draw[thick] (11.4,-9.55)--(11.05,-10.05)--(11.75,-10.05);
+\node[align=center] at (11.4,-10.35) {\textbf{Hệ thống Ngoại vi}\\Zalo OA / Telegram};
 
 % Các Ca Sử dụng (Use Cases)
-\node[usecase] (uc1) at (4.5, 0.5) {\textbf{UC-01:} Tiếp nhận \&\\Ẩn danh hóa PII};
-\node[usecase] (uc2) at (4.5, -1.2) {\textbf{UC-02:} Tra cứu Xe khách\\Thời gian thực};
-\node[usecase] (uc3) at (4.5, -2.9) {\textbf{UC-03:} Tra cứu Lưu trú \&\\Chính sách Hybrid RRF};
-\node[usecase] (uc4) at (4.5, -4.6) {\textbf{UC-04:} Điều phối Đa Tác tử\\Giải quyết Lệch giờ CSP};
-\node[usecase] (uc5) at (4.5, -6.3) {\textbf{UC-05:} Khóa Giữ chỗ Tạm thời\\An toàn với ACID};
-\node[usecase] (uc6) at (4.5, -8.0) {\textbf{UC-06:} Thông báo ChatOps \&\\Can thiệp Tin nhắn};
-\node[usecase] (uc7) at (4.5, -9.7) {\textbf{UC-07:} Trích xuất Tri thức\\Bánh đà Dữ liệu ngầm};
+\node[usecase] (uc1) at (4.8, 0.2) {\textbf{UC-01:} Tiếp nhận yêu cầu \&\\bảo vệ thông tin cá nhân};
+\node[usecase] (uc2) at (3.2,-2.1) {\textbf{UC-02:} Tư vấn lựa chọn\\phương tiện};
+\node[usecase] (uc3) at (6.4,-2.1) {\textbf{UC-03:} Tư vấn lựa chọn\\lưu trú và chính sách};
+\node[usecase] (uc4) at (3.2,-4.8) {\textbf{UC-04:} Tư vấn lịch trình\\kết hợp};
+\node[usecase] (uc5) at (6.4,-4.8) {\textbf{UC-05:} Yêu cầu\\giữ chỗ tạm thời};
+\node[usecase] (uc6) at (3.2,-7.5) {\textbf{UC-06:} Thông báo người phụ trách\\và chuyển tiếp hội thoại};
+\node[usecase] (uc7) at (6.4,-9.8) {\textbf{UC-07:} Tổng hợp nhu cầu tư vấn\\đã bảo vệ quyền riêng tư};
 
 % Liên kết từ Khách hàng
 \draw[thick] (user) -- (uc1);
@@ -91,15 +101,17 @@ Toàn bộ các ca sử dụng của hệ thống được phân rã thành 5 ph
 \draw[thick] (ext) -- (uc5);
 
 % Include & Extend relationships
-\draw[->, >=stealth, dashed, thick] (uc4.east) -- ++(1.3,0) |- (uc2.east);
-\node[anchor=west, font=\scriptsize, fill=white, inner sep=1pt] at (7.05,-2.9) {\texttt{<<include>>}};
-\draw[->, >=stealth, dashed, thick] (uc4.east) -- ++(0.65,0) |- (uc3.east);
-\node[anchor=west, font=\scriptsize, fill=white, inner sep=1pt] at (6.85,-3.75) {\texttt{<<include>>}};
-\draw[->, >=stealth, dashed, thick] (uc5) -- node[right, xshift=2cm, font=\scriptsize, fill=white, inner sep=1pt] {\texttt{<<trigger>>}} (uc6);
-\draw[->, >=stealth, dotted, thick] (uc1) to[bend right=40] node[left, font=\scriptsize, fill=white, inner sep=1pt] {\texttt{<<async>>}} (uc7);
+\draw[->, >=stealth, dashed, thick] (uc4.east) -| ++(1.1,-1.0) |- (uc2.south);
+\node[anchor=west, font=\scriptsize, fill=white, inner sep=1.5pt] at (4.15,-3.8) {\texttt{<<include>>}};
+\draw[->, >=stealth, dashed, thick] (uc4.east) -- ++(1.8,0) |- (uc3.south);
+\node[anchor=west, font=\scriptsize, fill=white, inner sep=1.5pt] at (5.15,-4.15) {\texttt{<<include>>}};
+\draw[->, >=stealth, dashed, thick] (uc5.north) -- node[right, fill=white, inner sep=1.5pt, font=\scriptsize]{\texttt{<<include>>}} (uc6.east);
+\draw[->, >=stealth, dotted, thick] (uc1.east) to[bend right=18] node[below, fill=white, inner sep=1.5pt, font=\scriptsize]{\texttt{<<extend>>}} (uc7.east);
 
 \end{tikzpicture}
 }
 \caption{Sơ đồ Ca Sử dụng Tổng thể của Nền tảng AI Travel Booking Orchestrator}
 \label{fig:use_case_diagram}
 \end{figure}
+
+\noindent Hình~\ref{fig:use_case_diagram} thể hiện mối quan hệ giữa ba tác nhân chính với bảy ca sử dụng. Khách hàng tương tác trực tiếp với UC-01 đến UC-05; UC-04 mở rộng UC-02 và UC-03 nhằm tạo lịch trình kết hợp; UC-05 sử dụng UC-06 khi cần chuyển tiếp cho Chủ Doanh nghiệp. Chủ Doanh nghiệp xử lý thông báo và chuyển tiếp hội thoại qua UC-06, trong khi UC-07 tổng hợp nhu cầu đã được ẩn danh hóa. Hệ thống Ngoại vi cung cấp dữ liệu xe, phòng và kênh ChatOps cho các UC tương ứng.

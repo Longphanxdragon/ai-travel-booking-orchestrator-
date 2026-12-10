@@ -3,10 +3,7 @@
 Kiến trúc sinh tăng cường truy xuất truyền thống (Naive Retrieval-Augmented Generation -- Naive RAG) bao gồm 3 bước cơ bản:
 \begin{enumerate}
     \item \textbf{Phân đoạn và Nhúng (Indexing):} Văn bản thô được chia nhỏ thành các đoạn (Chunks) có kích thước cố định, sau đó đi qua mô hình nhúng (Embedding Model) để chuyển đổi thành các vector nhiều chiều và lưu trữ trong cơ sở dữ liệu vector.
-    \item \textbf{Truy xuất (Retrieval):} Khi người dùng gửi câu hỏi $q$, hệ thống nhúng câu hỏi thành vector $v_q$ và tìm kiếm $K$ đoạn văn bản có độ tương đồng Cosine cao nhất:
-    \begin{equation}
-        \text{CosineSimilarity}(v_q, v_d) = \frac{v_q \cdot v_d}{\|v_q\| \|v_d\|}
-    \end{equation}
+    \item \textbf{Truy xuất (Retrieval):} Khi người dùng gửi câu hỏi $q$, hệ thống nhúng câu hỏi thành vector $v_q$ và tìm kiếm $K$ đoạn văn bản có độ tương đồng Cosine cao nhất theo công thức \eqref{eq:cosine}.
     \item \textbf{Tạo sinh (Generation):} $K$ đoạn văn bản được nhồi vào ngữ cảnh (Prompt Context) cùng câu hỏi ban đầu để mô hình ngôn ngữ lớn tổng hợp câu trả lời.
 \end{enumerate}
 
@@ -16,23 +13,37 @@ Kiến trúc sinh tăng cường truy xuất truyền thống (Naive Retrieval-A
 \begin{tikzpicture}[
     font=\small\sffamily,
     stage/.style={draw, rounded corners=3pt, thick, align=center,
-        text width=4.2cm, minimum height=1.4cm, fill=blue!8},
-    arrow/.style={->, >=stealth, thick}
+        text width=3.2cm, minimum height=1.25cm, fill=blue!8},
+    arrow/.style={->, >=stealth, thick},
+    note/.style={draw=none, align=center, text width=4.2cm, fill=red!7}
 ]
-\node[stage] (index) {\textbf{1. Lập chỉ mục}\\Dữ liệu được nhúng và lưu trong Vector DB};
-\node[stage, right=1.2cm of index, fill=orange!12] (retrieve)
-    {\textbf{2. Truy xuất}\\Tìm các vector gần nhất với câu hỏi};
-\node[stage, right=1.2cm of retrieve, fill=green!10] (generate)
-    {\textbf{3. Tạo sinh}\\LLM trả lời dựa trên ngữ cảnh truy xuất};
-\draw[arrow] (index) -- (retrieve);
-\draw[arrow] (retrieve) -- (generate);
+\node[stage] (update) {\textbf{Cập nhật tồn kho}\\Ghế còn 1 $\rightarrow$ 0};
+\node[stage, right=1.5cm of update, fill=orange!12] (delay)
+    {\textbf{Độ trễ Re-embedding}\\HNSW chưa kịp cập nhật};
+\node[stage, right=1.5cm of delay, fill=purple!10] (vector)
+    {\textbf{Vector DB}\\Vẫn lưu: Còn 1 ghế};
+\node[stage, right=1.5cm of vector, fill=green!10] (retrieve)
+    {\textbf{Truy xuất Cosine}\\Bài truy vấn Top-$k$};
+\node[stage, right=1.5cm of retrieve, fill=red!10] (llm)
+    {\textbf{LLM Tạo sinh}\\Khẳng định còn chỗ};
+\draw[arrow] (update) -- node[above, midway, fill=white, inner sep=1.5pt, font=\scriptsize]{thay đổi động} (delay);
+\draw[arrow] (delay) -- node[above, midway, fill=white, inner sep=1.5pt, font=\scriptsize]{độ trễ chỉ mục} (vector);
+\draw[arrow] (vector) -- (retrieve);
+\draw[arrow] (retrieve) -- (llm);
+\node[note, below=1.2cm of vector] (reason)
+    {\textbf{Nguyên nhân:}\\Thiếu cơ chế khóa ACID khi truy cập đồng thời};
+\draw[arrow, dashed, red] (vector) -- (reason);
+\node[stage, below=1.3cm of llm, fill=red!18] (warn)
+    {\textbf{Cảnh báo}\\Sai lệch / Overbooking};
+\draw[arrow, red] (llm) -- (warn);
 \end{tikzpicture}%
 }
 \caption{Giới hạn của Naive RAG: Dữ liệu vector DB không bắt kịp biến động tồn kho theo từng giây.}
 \label{fig:naive_rag_limit}
 \end{figure}
 
-\subsection{Nguyên nhân thất bại của Naive RAG đối với Dữ liệu Tồn kho}
+\noindent Hình~\ref{fig:naive_rag_limit} minh họa điểm gãy của Naive RAG khi trạng thái tồn kho thay đổi trong khoảng thời gian ngắn. Dữ liệu vector vẫn chứa mức tồn kho cũ cho đến khi quá trình re-embedding và cập nhật HNSW hoàn tất; truy vấn Cosine và đầu ra của LLM do đó có thể khẳng định sai trạng thái thực tế. Biểu diễn dưới hình làm rõ rằng rủi ro xuất phát từ thiếu cơ chế đọc--ghi giao dịch ACID với dữ liệu động, không chỉ là sai lệch của prompt.
+
 Mặc dù Naive RAG giải quyết tốt bài toán tra cứu văn bản tĩnh (ví dụ: cẩm nang hướng dẫn sử dụng, bài báo khoa học), nó bộc lộ những điểm yếu chí mạng khi áp dụng vào dữ liệu tồn kho phòng và vé xe:
 \begin{itemize}
     \item \textbf{Chi phí cập nhật chỉ mục quá lớn (Indexing Overhead):} Nếu số lượng vé xe hoặc phòng trống thay đổi sau mỗi giao dịch (vài giây một lần), việc liên tục tính toán lại vector embedding và ghi đè vào Vector DB sẽ gây nghẽn tài nguyên CPU/GPU và tiêu tốn chi phí API khổng lồ.

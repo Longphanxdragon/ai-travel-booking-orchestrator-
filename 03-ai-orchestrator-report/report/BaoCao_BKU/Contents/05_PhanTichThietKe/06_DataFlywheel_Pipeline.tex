@@ -18,9 +18,9 @@ Một trong những đóng góp mang tính chiến lược thương mại cao nh
     arrow/.style={->, >=stealth, thick}
 ]
 
-\node[box, fill=blue!10] (req) {\textbf{Tin nhắn từ Khách hàng}};
-\node[box, fill=orange!15, right=1.5cm of req, yshift=0.9cm] (fast_path) {\textbf{Luồng Chính (Direct Response)}\\Orchestrator $\rightarrow$ Tool Call $\rightarrow$ ChatResponse\\(Độ trễ mục tiêu theo NFR-01)};
-\node[box, fill=green!15, right=1.5cm of req, yshift=-0.9cm] (async_path) {\textbf{Luồng Ngầm (BackgroundTasks)}\\PII Cleaner $\rightarrow$ Intent Extractor $\rightarrow$ Intent Lake\\(Không chặn luồng phản hồi)};
+\node[box, fill=blue!10, text width=3.2cm, minimum height=0.9cm] (req) {\textbf{Tin nhắn từ Khách hàng}};
+\node[box, fill=orange!15, right=1.8cm of req, yshift=1.0cm, text width=5.0cm, minimum height=1.8cm] (fast_path) {\textbf{Luồng Chính (Direct Response)}\\Orchestrator $\rightarrow$ Tool Call $\rightarrow$\\\textbf{FastAPI trả HTTP 200 OK (ChatResponse)}};
+\node[box, fill=green!15, right=1.8cm of req, yshift=-1.0cm, text width=5.0cm, minimum height=1.8cm] (async_path) {\textbf{Luồng Ngầm (BackgroundTasks)}\\Sau HTTP 200 OK: PII Cleaner $\rightarrow$\\Intent Extractor $\rightarrow$ Intent Lake};
 
 \draw[arrow] (req) |- (fast_path);
 \draw[arrow, dotted, thick] (req) |- (async_path);
@@ -30,6 +30,8 @@ Một trong những đóng góp mang tính chiến lược thương mại cao nh
 \caption{Mô hình Phân ly Luồng Xử lý Bất đồng bộ Bảo đảm Độ trễ}
 \label{fig:async_etl_flywheel}
 \end{figure}
+
+\noindent Hình~\ref{fig:async_etl_flywheel} quy định thứ tự quan trọng: FastAPI hoàn tất \texttt{ChatResponse} và trả HTTP 200 OK trước; sau đó \texttt{BackgroundTasks} mới chạy PII Cleaner, trích xuất Intent và ghi Data Lake. Nhờ đó ETL không tham gia vào đường tắt độ trễ của luồng chính và không trì hoãn phản hồi cho khách hàng.
 
 \subsection{Thuật toán Ẩn danh hóa PII theo Nghị định 13/2023/NĐ-CP}
 \label{subsec:pii_algorithm}

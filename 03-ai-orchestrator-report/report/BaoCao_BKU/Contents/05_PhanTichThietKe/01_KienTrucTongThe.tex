@@ -11,13 +11,13 @@
     \begin{itemize}
         \item Đóng vai trò là điểm tiếp nhận duy nhất (Single Entrypoint) cho toàn bộ lưu lượng tin nhắn từ Facebook Messenger, Zalo OA, và Webchat Widget.
         \item Thực thi xác thực chữ ký Webhook (HMAC SHA256) nhằm ngăn chặn tấn công giả mạo (Spoofing).
-        \item Tích hợp ngay lập tức module \textbf{PII Anonymizer}: Toàn bộ nội dung tin nhắn được lọc qua bộ biểu thức chính quy (Regex) tất định để che số điện thoại và email của người dùng trước khi chuyển tiếp vào lõi AI, bảo đảm tuân thủ Nghị định 13/2023/NĐ-CP.
+        \item Tích hợp ngay lập tức module \textbf{PII Anonymizer}: Toàn bộ nội dung tin nhắn được lọc qua bộ biểu thức chính quy (Regex) tất định để che số điện thoại và email của người dùng trước khi chuyển tiếp vào lõi AI, bảo đảm tuân thủ Nghị định 13/2023/NĐ-CP~\cite{nd13}.
     \end{itemize}
 
     \item \textbf{Tầng 2: Bộ não Đa Tác tử Điều phối (Multi-Agent Reasoning Core):}
     \begin{itemize}
         \item Xây dựng trên nền tảng \textbf{LangGraph StateGraph} \cite{langgraph}, điều phối luồng suy luận thông qua một Biến trạng thái dùng chung (\texttt{AgentState}).
-        \item \textbf{Orchestrator Agent (Tác tử Nhạc trưởng):} Tiếp nhận câu hỏi đã làm sạch PII, phân tích ý định, lập kế hoạch hành động (Planning), và kích hoạt các tác tử chuyên gia tương ứng.
+        \item \textbf{Orchestrator Agent (Tác tử Điều phối):} Tiếp nhận câu hỏi đã làm sạch PII, phân tích ý định, lập kế hoạch hành động (Planning), và kích hoạt các tác tử chuyên gia tương ứng.
         \item \textbf{Bus Specialist Agent (Chuyên gia Xe khách):} Quản lý nghiệp vụ vận tải, chịu trách nhiệm gọi công cụ truy vấn lịch trình, giá vé và số ghế trống.
         \item \textbf{Hotel Specialist Agent (Chuyên gia Lưu trú):} Quản lý nghiệp vụ khách sạn, chịu trách nhiệm kiểm tra phòng trống và kết nối tới động cơ tìm kiếm chính sách.
         \item \textbf{Cross-Domain Constraint Solver:} Module chuyên biệt giải quyết bài toán ràng buộc chéo CSP, tính toán độ lệch thời gian $\Delta T$ và đưa ra phương án xử lý lịch trình.
@@ -45,61 +45,60 @@
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-    node distance=1.2cm and 1.5cm,
+    node distance=0.8cm and 1.2cm,
     font=\footnotesize\sffamily,
-    box/.style={draw, rounded corners=3pt, thick, align=center, fill=white, drop shadow},
+    box/.style={draw, rounded corners=3pt, thick, align=center, fill=white},
     client/.style={box, fill=blue!10, text width=2.8cm, minimum height=0.9cm},
-    gateway/.style={box, fill=orange!15, text width=3.2cm, minimum height=0.9cm},
-    agent/.style={box, fill=teal!15, text width=2.6cm, minimum height=0.9cm},
-    db/.style={box, fill=purple!15, text width=3.0cm, minimum height=0.9cm},
-    flywheel/.style={box, fill=green!15, text width=3.2cm, minimum height=0.9cm},
-    arrow/.style={->, >=stealth, thick}
+    gateway/.style={box, fill=orange!15, text width=3.0cm, minimum height=0.8cm},
+    agent/.style={box, fill=teal!15, text width=2.5cm, minimum height=0.8cm},
+    db/.style={box, fill=purple!15, text width=2.8cm, minimum height=0.8cm},
+    flywheel/.style={box, fill=green!15, text width=3.0cm, minimum height=0.8cm},
+    arrow/.style={->, >=stealth, thick},
+    labeltag/.style={fill=white, inner sep=1.5pt, font=\scriptsize}
 ]
+\node[client] (user) at (-5.2,0) {\textbf{Khách hàng Đa kênh}\\Zalo OA / FB / Web};
+\node[client, below=1.7cm of user] (owner) {\textbf{Chủ Doanh nghiệp}\\Telegram / Zalo ChatOps};
+\node[gateway] (gw) at (-2.3,0.8) {\textbf{FastAPI Gateway}\\HMAC Validator};
+\node[gateway, below=0.7cm of gw] (pii) {\textbf{PII Anonymizer}\\Che SĐT / Email};
+\node[agent] (orch) at (1.4,0.8) {\textbf{Orchestrator Agent}\\StateGraph Engine};
+\node[agent, below left=1.0cm and 0.2cm of orch] (bus) {\textbf{Bus Specialist}};
+\node[agent, below=1.0cm of orch] (hotel) {\textbf{Hotel Specialist}};
+\node[agent, below right=1.0cm and 0.2cm of orch] (solver) {\textbf{Constraint Solver}};
+\node[db, right=1.0cm of bus] (pgbus) {\textbf{PostgreSQL 16}\\Bus};
+\node[db, right=1.0cm of hotel] (pghotel) {\textbf{PostgreSQL 16}\\Hotel};
+\node[db, right=1.0cm of solver] (qdrant) {\textbf{Qdrant Hybrid DB}\\BM25 + Dense RRF};
+\node[db, below=1.1cm of pgbus] (vexere) {\textbf{VeXeRe Live Adapter}};
+\node[flywheel, below=1.0cm of vexere] (lake) {\textbf{Data Flywheel Lake}\\\texttt{travel\_intents\_lake}};
 
-% Tầng 0: Khách hàng
-\node[client] (user) {\textbf{Khách hàng Đa kênh}\\(Zalo OA / FB / Web)};
+\node[draw=gray,dashed,rounded corners,fit=(gw)(pii),
+      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 1 --- Cổng Giao tiếp \& Bảo mật}}}] {};
+\node[draw=gray,dashed,rounded corners,fit=(orch)(bus)(hotel)(solver),
+      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 2 --- Bộ não Đa Tác tử Điều phối}}}] {};
+\node[draw=gray,dashed,rounded corners,fit=(pgbus)(pghotel)(qdrant)(vexere),
+      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 3 --- Dữ liệu \& Tìm kiếm Lai}}}] {};
+\node[draw=gray,dashed,rounded corners,fit=(lake),
+      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 4 --- Đường ống Bánh đà Dữ liệu}}}] {};
 
-% Tầng 1: Gateway & PII
-\node[gateway, right=1.8cm of user] (gw) {\textbf{FastAPI Gateway}\\\& HMAC Validator};
-\node[gateway, below=0.6cm of gw] (pii) {\textbf{PII Anonymizer}\\(Che SĐT / Email)};
-
-% Tầng 2: Multi-Agent Core
-\node[agent, right=2.0cm of gw, yshift=-0.5cm] (orch) {\textbf{Orchestrator Agent}\\(StateGraph Engine)};
-\node[agent, above right=0.3cm and 1.2cm of orch] (bus_agent) {\textbf{Bus Specialist}\\(Tool Execution)};
-\node[agent, right=1.2cm of orch] (hotel_agent) {\textbf{Hotel Specialist}\\(Tool Execution)};
-\node[agent, below right=0.3cm and 1.2cm of orch] (solver) {\textbf{Constraint Solver}\\(Cross-domain CSP)};
-
-% Tầng 3: Data Layer
-\node[db, right=1.5cm of bus_agent] (pg_bus) {\textbf{PostgreSQL 16}\\(Bus ACID Locking)};
-\node[db, right=1.5cm of hotel_agent] (pg_hotel) {\textbf{PostgreSQL 16}\\(Hotel ACID Locking)};
-\node[db, right=1.5cm of solver] (qdrant) {\textbf{Qdrant Hybrid DB}\\(BM25 + Dense RRF)};
-
-% Tầng 4: Data Flywheel
-\node[flywheel, below=1.8cm of pii] (lake) {\textbf{Data Flywheel Lake}\\(\texttt{travel\_intents\_lake})};
-
-% Kết nối luồng chính
-\draw[arrow] (user) -- node[above] {\scriptsize POST /chat} (gw);
+\draw[arrow] (user) -- node[labeltag,above]{POST /chat} (gw);
 \draw[arrow] (gw) -- (pii);
-\draw[arrow] (pii.east) -- node[above, fill=white, inner sep=1pt] {\scriptsize Clean Query} (orch.west);
-
-\draw[arrow] (orch) -- node[above, sloped] {\scriptsize Intent} (bus_agent);
-\draw[arrow] (orch) -- node[above] {\scriptsize Intent} (hotel_agent);
-\draw[arrow] (bus_agent) -- (solver);
-\draw[arrow] (hotel_agent) -- (solver);
-\draw[arrow] (solver) -- node[below, sloped] {\scriptsize Plan \& Gap} (orch);
-
-\draw[arrow] (bus_agent) -- node[above] {\scriptsize SQL} (pg_bus);
-\draw[arrow] (hotel_agent) -- node[above] {\scriptsize SQL} (pg_hotel);
-\draw[arrow] (hotel_agent) -- node[above, sloped] {\scriptsize RRF} (qdrant);
-
-% Luồng phản hồi
-\draw[arrow, dashed, red] (orch.west) -- ++(-0.5,0) |- node[below, near end, fill=white, inner sep=1pt] {\scriptsize JSON Response (NFR target)} (user.south);
-
-% Luồng ngầm Data Flywheel
-\draw[arrow, dotted, darkgray, thick] (gw.south) -- node[left] {\scriptsize Async Task (0ms)} (lake.north);
+\draw[arrow] (pii.east) -- node[labeltag,above]{Clean Query} (orch.west);
+\draw[arrow] (orch) -- (bus);
+\draw[arrow] (orch) -- (hotel);
+\draw[arrow] (orch) -- (solver);
+\draw[arrow] (bus) -- node[labeltag,above]{SQL} (pgbus);
+\draw[arrow] (hotel) -- node[labeltag,above]{SQL} (pghotel);
+\draw[arrow] (hotel) -- node[labeltag,above,sloped]{RRF} (qdrant);
+\draw[arrow] (vexere) -- (pgbus);
+\draw[arrow] (bus) |- node[labeltag,left]{Plan \& Gap} (solver);
+\draw[arrow, dashed, red] (orch.north) -- ++(0,1.0) -| node[labeltag,near start,above]{JSON Response (NFR target)} (user.north);
+\draw[arrow, dotted, thick] (pii.south) -| node[labeltag,left]{Async Task (Non-blocking)} (lake.west);
+\draw[arrow, dashed, blue] (owner) -- ++(2.0,0) |- (gw.south);
+\draw[arrow, dashed, blue] (orch.east) -| ++(1.0,0) |- (owner.east);
 
 \end{tikzpicture}
 }
 \caption{Sơ đồ Kiến trúc Phân tầng Toàn diện của Hệ thống AI Travel Booking Orchestrator}
 \label{fig:system_architecture_diagram}
 \end{figure}
+
+\noindent Hình~\ref{fig:system_architecture_diagram} trình bày luồng dữ liệu qua bốn tầng. Tầng 1 nhận tin nhắn đa kênh, xác thực HMAC và ẩn danh PII trước khi chuyển truy vấn đã làm sạch sang Tầng 2. Tác tử Điều phối phân công Bus Specialist, Hotel Specialist hoặc Constraint Solver; các tác tử truy cập dữ liệu thời gian thực và chính sách từ Tầng 3. Phản hồi JSON đi theo làn trên riêng về Khách hàng; tác vụ làm giàu Data Lake ở Tầng 4 chạy \texttt{BackgroundTasks} và không chặn phản hồi. Chủ Doanh nghiệp nhận thông báo hai kênh Telegram/Zalo đồng thời với luồng tư vấn của khách hàng.

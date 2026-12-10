@@ -3,3 +3,13 @@
 Kiểm thử \texttt{test\_orchestrator\_cross\_domain\_reasoning\_and\_csp} sử dụng kịch bản xe đến lúc 06{:}15 và khách sạn nhận phòng lúc 14{:}00. Các khẳng định kiểm thử xác nhận phản hồi có thông tin xe, khách sạn, cảnh báo lệch giờ và gợi ý nhận phòng sớm hoặc gửi hành lý. Kiểm thử luồng xe đơn miền và kiểm thử API xác nhận thêm các đường đi cơ bản.
 
 Kiểm thử giữ chỗ mô phỏng tồn kho trong bộ nhớ và xác nhận yêu cầu vượt số ghế còn lại bị từ chối mà không làm tồn kho âm. Đây chưa phải kiểm thử đồng thời nhiều tiến trình trên PostgreSQL. Độ trễ sinh câu trả lời 5--10 giây được nêu như hạn chế quan sát trong quá trình phát triển, nhưng chưa có phép đo benchmark có kiểm soát; do đó chưa thể kết luận đạt NFR-01.
+
+\section{Các mối đe dọa đến tính hợp lệ (Threats to Validity)}
+\label{sec:threats_to_validity}
+
+\begin{itemize}
+    \item \textbf{Tính hợp lệ nội tại:} Bộ dữ liệu mẫu và luồng Python tất định giúp lặp lại các ca kiểm thử, nhưng không mô phỏng đầy đủ lỗi mạng, thay đổi tồn kho từ nhà cung cấp hoặc tranh chấp giao dịch trên PostgreSQL.
+    \item \textbf{Tính hợp lệ cấu trúc:} Các ca kiểm thử chức năng kiểm tra một số hành vi cụ thể; chưa có tập truy vấn độc lập, nhãn liên quan hoặc quy trình chấm điểm để suy ra NDCG@10, MRR hay RAGAS.
+    \item \textbf{Tính hợp lệ bên ngoài:} Kết quả chỉ áp dụng cho dữ liệu và tình huống mẫu hiện có. Chưa có thử nghiệm với người dùng thực, nhiều nhà cung cấp hoặc các miền du lịch khác.
+    \item \textbf{Khả năng tái lập:} Tên ca kiểm thử và lệnh chạy được cung cấp tại Bảng~\ref{tab:functional_test_inventory}; để so sánh hiệu năng cần bổ sung cấu hình môi trường, tải thử, số lần lặp và cách tổng hợp số liệu.
+\end{itemize}
