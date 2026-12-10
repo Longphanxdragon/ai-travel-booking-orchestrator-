@@ -74,7 +74,7 @@ Xét truy vấn minh họa: \textit{"Chính sách phòng Deluxe Ocean View"}:
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{|p{4.2cm}|c|c|p{4.5cm}|c|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|c|c|>{\raggedright\arraybackslash}X|c|}
 \hline
 \textbf{Tài liệu Chính sách ($d$)} & \textbf{Rank BM25} & \textbf{Rank Dense} & \textbf{Công thức Tính điểm RRF} & \textbf{RRF Điểm (Vị trí)} \\
 \hline
@@ -84,7 +84,7 @@ Xét truy vấn minh họa: \textit{"Chính sách phòng Deluxe Ocean View"}:
 \hline
 \textbf{Doc C:} Chính sách hoàn hủy chung & 2 & 15 & $\frac{1}{60 + 2} + \frac{1}{60 + 15} = 0.01613 + 0.01333$ & 0.02946 (Top 3) \\
 \hline
-\end{tabular}
+\end{tabularx}
 \caption{Ví dụ tính điểm RRF cho kết quả BM25 và dense retrieval}
 \label{tab:rrf_numerical_example}
 \end{table}
