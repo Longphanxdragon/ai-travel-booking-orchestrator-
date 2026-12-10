@@ -1,0 +1,32 @@
+\section{Thiết kế Bộ dữ liệu Mẫu trong Bộ nhớ (In-Memory Reference Corpus)}
+\label{sec:in_memory_reference_corpus}
+
+Nguyên mẫu lưu trữ ba nhóm dữ liệu trong các cấu trúc Python trong RAM: chuyến xe mẫu (\texttt{BUS\_INVENTORY}), phòng lưu trú mẫu (\texttt{HOTEL\_INVENTORY}) và tài liệu chính sách mẫu (\texttt{POLICY\_CORPUS}). Ba nhóm này được nạp lúc khởi tạo, sao chép sâu trước mỗi phiên kiểm thử và khôi phục bằng hàm reset để các ca kiểm thử không ảnh hưởng lẫn nhau. Cách lưu này phù hợp cho kiểm thử chức năng lặp lại, nhưng không thay thế giao dịch và độ bền dữ liệu của PostgreSQL trong triển khai mục tiêu.
+
+\texttt{BUS\_INVENTORY} được tổ chức theo \texttt{trip\_id}, gồm nhà xe, điểm đi/đến, giờ khởi hành/đến, giá vé, điểm đón và số ghế khả dụng. \texttt{HOTEL\_INVENTORY} được tổ chức theo \texttt{room\_id}, gồm tên khách sạn, hạng phòng, giá đêm, giờ nhận phòng tiêu chuẩn, phụ thu nhận phòng sớm, chính sách thú cưng và số phòng trống. \texttt{POLICY\_CORPUS} là danh sách tài liệu chính sách có \texttt{doc\_id}, tiêu đề, mã thực thể, phân loại và nội dung; corpus này được dùng độc lập cho BM25, Dense 64 chiều và RRF.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|p{1.8cm}|p{1.9cm}|p{2.7cm}|p{2.7cm}|p{3.2cm}|}
+\hline
+\textbf{Mã truy vết} & \textbf{Nhóm dữ liệu} & \textbf{Thực thể tiêu biểu} & \textbf{Thông số thời gian/giá trị} & \textbf{Tồn kho và chính sách} \\
+\hline
+\texttt{BUS-SG-DL-2300} & Xe mẫu & Điền Linh Limousine; Sài Gòn $\rightarrow$ Đà Lạt & Xuất phát 23:00; đến 06:15; 450.000đ/vé & 4 ghế trống \\
+\hline
+\texttt{BUS-SG-NT-2230} & Xe mẫu & Phương Trang Cabin Đôi; Sài Gòn $\rightarrow$ Nha Trang & Xuất phát 22:30; đến 06:00; 520.000đ/vé & 6 ghế trống \\
+\hline
+\texttt{HTL-DL-TLM-01} & Lưu trú mẫu & Homestay Thung Lũng Mây; Đà Lạt & Nhận phòng 14:00; phụ thu sớm 150.000đ; 550.000đ/đêm & 3 phòng trống; \texttt{pet\_allowed=True} \\
+\hline
+\texttt{HTL-NT-SV-DLX} & Lưu trú mẫu & Khách sạn SeaView Nha Trang; \texttt{DELUXE-OCEAN-NT} & Nhận phòng 14:00; phụ thu sớm 200.000đ; 1.200.000đ/đêm & 2 phòng trống; \texttt{pet\_allowed=False} \\
+\hline
+\texttt{POL-NT-DELUXE-01} & Chính sách mẫu & Hủy phòng và phụ thu hạng Deluxe Ocean View, SeaView Nha Trang & Hủy trước 72 giờ; check-in 14:00 & Phụ thu sớm 200.000đ; không cho thú cưng \\
+\hline
+\texttt{POL-DL-PET-02} & Chính sách mẫu & Mang thú cưng dưới 5kg và gửi hành lý sớm, Homestay Thung Lũng Mây & Hỗ trợ gửi hành lý/check-in sớm & Phụ thu sớm 150.000đ; cho phép thú cưng \\
+\hline
+\end{tabular}
+\caption{Đặc tả các bản ghi tiêu biểu trong bộ dữ liệu mẫu phục vụ kiểm thử trong bộ nhớ}
+\label{tab:in_memory_reference_corpus}
+\end{table}
+
+\noindent Bảng~\ref{tab:in_memory_reference_corpus} chỉ mô tả dữ liệu mẫu phục vụ các kiểm thử chức năng. Các giá trị không được gọi trực tiếp từ nhà xe, khách sạn hoặc API thời gian thực trong ca kiểm thử hiện tại.

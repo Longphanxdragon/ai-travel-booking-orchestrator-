@@ -6,3 +6,69 @@ Mô hình triển khai mục tiêu gồm ba dịch vụ:
     \item \texttt{ai-agent-api}: ứng dụng FastAPI tiếp nhận và xử lý yêu cầu.
 \end{enumerate}
 Đây là cấu hình triển khai mục tiêu, không phải bằng chứng rằng các container này đã được vận hành trong nguyên mẫu. Phiên bản hiện tại dùng luồng Python tất định cùng dữ liệu trong bộ nhớ; tích hợp PostgreSQL, Qdrant và LangGraph cần được triển khai và kiểm thử trước khi xem là dịch vụ đang hoạt động.
+
+\begin{lstlisting}[language=bash,caption={Cấu hình Dockerfile đóng gói dịch vụ FastAPI (ai-agent-api)},label={lst:dockerfile_ai_api}]
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+
+RUN useradd --create-home --shell /usr/sbin/nologin aiapp \
+    && chown -R aiapp:aiapp /app
+USER aiapp
+
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash,caption={Cấu hình kiến trúc triển khai mục tiêu docker-compose.yml},label={lst:docker_compose_target}]
+services:
+  qdrant-server:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  postgres-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: travel_booking
+      POSTGRES_USER: travel_app
+      POSTGRES_PASSWORD: change-me
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database-init.sql:/docker-entrypoint-initdb.d/database-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travel_app -d travel_booking"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai-agent-api:
+    build:
+      context: ./02-core-microservices/backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://travel_app:change-me@postgres-db:5432/travel_booking
+      QDRANT_URL: http://qdrant-server:6333
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      qdrant-server:
+        condition: service_started
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
+  qdrant_storage:
+\end{lstlisting}
+
+\noindent Các file cấu hình container này định nghĩa môi trường triển khai mục tiêu; chưa phải bằng chứng đã chạy thành công trong môi trường production. Các kiểm thử tự động trong báo cáo hiện chạy trực tiếp qua ASGI test client với bộ dữ liệu trong bộ nhớ. Do đó, kết quả kiểm thử không đo độ trễ mạng, Qdrant/PostgreSQL thật, hay khả năng chịu tải Docker Compose.

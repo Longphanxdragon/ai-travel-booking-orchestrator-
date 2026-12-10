@@ -91,6 +91,44 @@ Xét truy vấn minh họa: \textit{"Chính sách phòng Deluxe Ocean View"}:
 
 \textbf{Diễn giải ví dụ:} Với thứ hạng giả định trong bảng, Doc B đứng đầu danh sách dense, còn Doc A đứng đầu BM25; phép tính minh họa cho thấy cách RRF kết hợp hai thứ hạng. Đây không phải kết quả đánh giá trên tập truy vấn độc lập.
 
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{Câu hỏi khách hàng $q$; tập tài liệu chính sách $\mathcal{D}=\{d_1,\dots,d_N\}$; hằng số $k=60$; số kết quả $K$.}
+\KwOut{Danh sách $K$ tài liệu phù hợp nhất theo thứ tự giảm dần.}
+\BlankLine
+\textbf{Pha 1: Tìm kiếm từ khóa BM25}\;
+Tách $q$ thành danh sách từ khóa $T_q$\;
+\For{mỗi tài liệu $d_i\in\mathcal{D}$}{
+    Tính $S_{\text{BM25}}(d_i)$ theo tần suất và độ hiếm IDF\;
+}
+Sắp xếp giảm dần theo $S_{\text{BM25}}$ để xác định thứ hạng $r_{\text{BM25}}(d_i)$\;
+\BlankLine
+\textbf{Pha 2: Tìm kiếm theo ý nghĩa Dense}\;
+Chuyển $q$ thành vector $\mathbf{v}_q$\;
+\For{mỗi tài liệu $d_i\in\mathcal{D}$}{
+    Tính Cosine $S_{\text{Dense}}(d_i)$ giữa $\mathbf{v}_q$ và $\mathbf{v}_{d_i}$\;
+}
+Sắp xếp giảm dần để xác định thứ hạng $r_{\text{Dense}}(d_i)$\;
+\BlankLine
+\textbf{Pha 3: Gộp hạng RRF}\;
+\For{mỗi tài liệu $d_i\in\mathcal{D}$}{
+    \eIf{$S_{\text{BM25}}(d_i)>0$}{
+        $\text{Điểm}_{BM25}\leftarrow 1/(k+r_{\text{BM25}}(d_i))$\;
+    }{
+        $\text{Điểm}_{BM25}\leftarrow 1/(k+N+50)$\;
+    }
+    $\text{Điểm}_{Dense}\leftarrow 1/(k+r_{\text{Dense}}(d_i))$\;
+    $\text{Điểm}_{RRF}(d_i)\leftarrow\text{Điểm}_{BM25}+\text{Điểm}_{Dense}$\;
+}
+\BlankLine
+Sắp xếp tài liệu theo $\text{Điểm}_{RRF}$ giảm dần\;
+\Return{$K$ tài liệu đứng đầu danh sách}\;
+\caption{Thuật toán Tìm kiếm Lai và Gộp hạng Tương hỗ RRF}
+\label{alg:hybrid_rrf}
+\end{algorithm}
+\noindent Giải thuật~\ref{alg:hybrid_rrf} quy đổi điểm BM25 và Cosine có thang đo khác nhau về thứ hạng để kết hợp hai tín hiệu. Tài liệu cần đứng cao ở cả hai nhánh mới nhận điểm RRF cao, giảm nhầm lẫn giữa các tên phòng hoặc chính sách gần nghĩa.
+
 \subsection{Giải thuật 3: Giải Bài toán Thỏa mãn Ràng buộc Chéo (Cross-Domain CSP Solver)}
 \label{subsec:algo3_csp_solver}
 

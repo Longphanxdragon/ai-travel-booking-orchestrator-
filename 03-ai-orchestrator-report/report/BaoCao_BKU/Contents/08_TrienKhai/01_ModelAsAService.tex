@@ -1,2 +1,24 @@
 \section{Đóng gói API (Model as a Service)}
 Lõi AI Tech Core được thiết kế độc lập, đóng gói bằng Python FastAPI. Mọi nền tảng bên ngoài (Zalo Mini App, CRM, Chatwoot) đều có thể gọi qua API RESTful để nhận kết quả tư vấn thông minh, đảm bảo tính Plug-and-Play cho hệ thống Microservices.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|p{2.8cm}|p{3.2cm}|p{2.5cm}|p{4.2cm}|}
+\hline
+\textbf{Phương thức \& Đường dẫn} & \textbf{Mô hình Request/Response} & \textbf{Mã trạng thái HTTP} & \textbf{Mô tả chức năng \& Kiểm thử} \\
+\hline
+\texttt{POST /api/v1/chat} & \texttt{ChatRequest} $\rightarrow$ \texttt{ChatResponse} & 200 thành công; 429 khi vượt Rate Limiter & Nhận tin nhắn, che PII, điều phối xe/phòng/CSP và trả Markdown kèm actions. Kiểm tra \texttt{test\_api\_chat\_and\_telemetry\_flow}. \\
+\hline
+\texttt{POST /api/v1/reservations/hold} & \texttt{ReservationHoldRequest} $\rightarrow$ \texttt{ReservationHoldResponse} & 200 khi xử lý thành công hoặc từ chối tồn kho & Giữ ghế/phòng mô phỏng trong bộ nhớ; kiểm tra \texttt{test\_acid\_pessimistic\_locking\_concurrency}. \\
+\hline
+\texttt{GET /health} & Không có body $\rightarrow$ trạng thái dịch vụ & 200 Healthy & Trả trạng thái, tên dịch vụ, phiên bản và môi trường. Kiểm tra health trong ca API. \\
+\hline
+\texttt{GET /metrics} & Không có body $\rightarrow$ object metrics & 200 khi registry sẵn sàng & Trả số yêu cầu, phân phối intent, PII, guardrail và engine counters từ telemetry in-memory. \\
+\hline
+\end{tabular}
+\caption{Đặc tả các RESTful API Endpoints của dịch vụ ai-agent-api}
+\label{tab:api_endpoints}
+\end{table}
+
+\noindent Bảng~\ref{tab:api_endpoints} mô tả endpoint thực tế được khai báo trong \texttt{app/main.py}. Các kiểm thử gọi qua ASGI transport, không chạy container hay dịch vụ mạng bên ngoài.

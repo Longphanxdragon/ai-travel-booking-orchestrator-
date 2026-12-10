@@ -3,3 +3,27 @@
 Kiểm thử \texttt{test\_hybrid\_search\_rrf\_precision\_over\_dense\_alone} xác nhận tài liệu có mã \texttt{POL-NT-DELUXE-01} đứng đầu kết quả truy vấn chính xác về phòng Deluxe Ocean View. Kiểm thử \texttt{test\_hybrid\_search\_dense\_synonym\_recall} xác nhận truy vấn dùng từ đồng nghĩa có thể trả về thực thể Homestay Thung Lũng Mây.
 
 Đây là kiểm tra các ví dụ xác định trong bộ dữ liệu thử nghiệm, không phải phép đo NDCG@10/MRR trên tập truy vấn độc lập. Các chỉ số đó cần một bộ truy vấn gán nhãn và quy trình đánh giá lặp lại trước khi có thể kết luận về hiệu năng tổng quát.
+
+\begin{table}[H]
+\centering
+\tiny
+\begin{tabular}{|p{2.55cm}|p{1.95cm}|p{1.35cm}|p{1.35cm}|p{1.75cm}|p{1.75cm}|p{1.35cm}|}
+\hline
+\textbf{Kịch bản truy vấn} & \textbf{Mã tài liệu} & \textbf{Hạng BM25} & \textbf{Hạng Dense 64D} & \textbf{Thành phần BM25} & \textbf{Thành phần Dense} & \textbf{RRF tổng} \\
+\hline
+Deluxe Ocean View (test precision) & \texttt{\seqsplit{POL-NT-DELUXE-01}} & 1 & 1 & 0.016393 & 0.016393 & 0.032787 \\
+\hline
+Deluxe Ocean View (test precision) & \texttt{\seqsplit{POL-NT-STANDARD-02}} & 2 & 2 & 0.016129 & 0.016129 & 0.032258 \\
+\hline
+Cún cưng/dong nghia (test synonym) & \texttt{\seqsplit{POL-DL-MAY-PET-05}} & 1 & 1 & 0.016393 & 0.016393 & 0.032787 \\
+\hline
+Cún cưng/dong nghia (test synonym) & \texttt{\seqsplit{POL-DL-COLLINE-03}} & 4 & 2 & 0.015625 & 0.016129 & 0.031754 \\
+\hline
+\end{tabular}
+\caption{Bảng truy vết thứ hạng và điểm số RRF ($k=60$) trên hai kịch bản kiểm thử chức năng}
+\label{tab:rrf_functional_traces}
+\end{table}
+
+\noindent Trong ca 1, truy vấn \textit{``Quy định hủy phòng Deluxe Ocean View tại khách sạn SeaView Nha Trang''} làm \texttt{POL-NT-DELUXE-01} khớp chính xác token \texttt{Deluxe} ở nhánh BM25 và đồng thời đứng hạng 1 ở Dense. Tài liệu \texttt{POL-NT-STANDARD-02} đứng hạng 2 ở cả hai nhánh nên bị \texttt{POL-NT-DELUXE-01} vượt lên. Đây là kết quả trên corpus chính sách trong bộ nhớ, không phải benchmark trên tập truy vấn riêng biệt.
+
+Trong ca 2, truy vấn hiện thực \textit{``Khách sạn nào cho phép mang cún cưng lên phòng?''} có thể được xem như biến thể đồng nghĩa của câu hỏi \textit{chỗ nghỉ cho mang cún cưng ở Đà Lạt}. BM25 vẫn tìm thấy tài liệu Homestay qua một số ký hiệu chung, trong khi nhánh Dense 64 chiều nhận trục khái niệm \texttt{cún cưng}~$\approx$~\texttt{thú cưng} và \texttt{homestay/chỗ nghỉ}~$\approx$~\texttt{Đà Lạt/săn mây}. Kết quả \texttt{POL-DL-MAY-PET-05} đứng hạng 1 với RRF tổng $0.032787$, minh họa khả năng recall đồng nghĩa trong corpus mẫu.

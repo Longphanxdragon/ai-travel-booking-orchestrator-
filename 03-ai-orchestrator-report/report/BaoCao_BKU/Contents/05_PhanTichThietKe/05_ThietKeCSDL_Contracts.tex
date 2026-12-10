@@ -19,7 +19,7 @@ Lược đồ khái niệm gồm bốn bảng. Bảng~\ref{tab:travel_database_o
 \hline
 \texttt{bus\_trips} & \texttt{trip\_id} & \texttt{operator\_name}, \texttt{origin}, \texttt{destination}, \texttt{bus\_type}, \texttt{departure\_time}, \texttt{arrival\_time}, \texttt{pickup\_point}, \texttt{fare\_vnd}, \texttt{available\_seats}, \texttt{created\_at}, \texttt{updated\_at} & Lịch trình và tồn kho phương tiện. \\
 \hline
-\texttt{travel\_intents\_lake} & \texttt{intent\_id} & \texttt{session\_id}, \texttt{origin}, \texttt{destination}, \texttt{preferred\_bus\_type}, \texttt{group\_size}, \texttt{special\_requirements}, \texttt{cleaned\_query}, \texttt{created\_at} & Ý định đã làm sạch phục vụ phân tích. \\
+\texttt{\seqsplit{travel\_intents\_lake}} & \texttt{intent\_id} & \texttt{session\_id}, \texttt{origin}, \texttt{destination}, \texttt{preferred\_bus\_type}, \texttt{group\_size}, \texttt{special\_requirements}, \texttt{cleaned\_query}, \texttt{created\_at} & Ý định đã làm sạch phục vụ phân tích. \\
 \hline
 \texttt{reservations} & \texttt{reservation\_id} & \texttt{session\_id}, \texttt{trip\_id}, \texttt{room\_id}, \texttt{seats\_held}, \texttt{rooms\_held}, \texttt{status}, \texttt{expires\_at}, \texttt{created\_at} & Bản ghi giữ chỗ và khóa ngoại tới tồn kho. \\
 \hline

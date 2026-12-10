@@ -7,44 +7,39 @@
 \label{subsec:seq_multi_agent_cot}
 
 Khi khách hàng gửi yêu cầu phức tạp chứa cả hai dịch vụ xe và phòng, luồng thông điệp được thực thi qua các bước sau:
+Hình~\ref{fig:seq_multi_agent} minh họa thứ tự điều phối, truy vấn hai miền dữ liệu và kiểm tra ràng buộc thời gian.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[scale=0.78,every node/.style={transform shape},font=\scriptsize\sffamily,
-lifeline/.style={draw,thick,dashed,gray},entity/.style={draw,thick,fill=blue!10,minimum width=1.5cm,minimum height=0.7cm,align=center},
-msg/.style={->,>=stealth,thick},ret/.style={<-,>=stealth,thick,dashed}]
-\node[entity] (usr) {Khách hàng};
-\node[entity,right=0.8cm of usr] (gw) {API Gateway};
-\node[entity,right=0.8cm of gw] (pii) {PII Filter};
-\node[entity,right=0.8cm of pii] (orch) {Tác tử Điều phối};
-\node[entity,right=0.8cm of orch] (bus) {Bus Agent};
-\node[entity,right=0.8cm of bus] (hotel) {Hotel Agent};
-\node[entity,right=0.8cm of hotel] (pg) {PostgreSQL};
-\node[entity,right=0.8cm of pg] (qd) {Qdrant\\Hybrid RRF};
-\foreach \n in {usr,gw,pii,orch,bus,hotel,pg,qd} \draw[lifeline] (\n.south)--++(0,-8.2);
-
-\draw[draw=blue,thick,rounded corners] ($(orch.south)+(0,-2.0)$) rectangle ($(pg.south)+(0,-3.6)$);
-\node[anchor=north west,fill=white,inner sep=1.5pt] at ($(orch.south)+(0,-2.0)$) {\textbf{par Parallel Dispatch}};
-\draw[draw=blue,thick,rounded corners] ($(orch.south)+(0,-4.0)$) rectangle ($(pg.south)+(0,-5.3)$);
-\node[anchor=north west,fill=white,inner sep=1.5pt] at ($(orch.south)+(0,-4.0)$) {\textbf{par Parallel Dispatch}};
-
-\draw[msg] (usr.south)++(0,-0.3)--node[above,fill=white,inner sep=1.5pt]{1. POST /chat (Combo)}(gw.south);
-\draw[msg] (gw.south)++(0,-0.7)--node[above,fill=white,inner sep=1.5pt]{2. Validate HMAC + PII}(pii.south);
-\draw[msg] (pii.south)++(0,-1.1)--node[above,fill=white,inner sep=1.5pt]{3. Forward Clean Query}(orch.south);
-\draw[msg] (orch.south)++(0,-1.8)--node[above,fill=white,inner sep=1.5pt]{4. DISPATCH\_PARALLEL}(bus.south);
-\draw[msg] (bus.south)++(0,-2.3)--node[above,fill=white,inner sep=1.5pt]{5. Search Bus Trips}(pg.south);
-\draw[ret] (bus.south)++(0,-2.8)--node[above,fill=white,inner sep=1.5pt]{6. Return Bus Schedule}(pg.south);
-\draw[msg] (orch.south)++(0,-3.5)--node[above,fill=white,inner sep=1.5pt]{7. Dispatch Hotel}(hotel.south);
-\draw[msg] (hotel.south)++(0,-4.2)--node[above,fill=white,inner sep=1.5pt]{8. Search Hotel Rooms}(pg.south);
-\draw[ret] (hotel.south)++(0,-4.7)--node[above,fill=white,inner sep=1.5pt]{9. Return Room Conditions}(pg.south);
-\draw[msg] (orch.south)++(0,-5.4)--node[above,fill=white,inner sep=1.5pt]{10. RRF Policy Query}(qd.south);
-\draw[ret] (orch.south)++(0,-5.9)--node[above,fill=white,inner sep=1.5pt]{11. Constraint check $\Delta T$}(orch.south);
-\draw[msg] (orch.south)++(0,-6.4)--node[above,fill=white,inner sep=1.5pt]{12. Fetch Early Check-in Policy}(qd.south);
-\draw[ret] (orch.south)++(0,-6.9)--node[above,fill=white,inner sep=1.5pt]{13. Return Policy from Qdrant}(qd.south);
-\draw[ret] (gw.south)++(0,-7.4)--node[above,fill=white,inner sep=1.5pt]{14. Build Markdown Reply}(orch.south);
-\draw[ret] (usr.south)++(0,-7.9)--node[above,fill=white,inner sep=1.5pt]{15. Reply JSON + gap warning}(gw.south);
-
+\begin{tikzpicture}[
+    scale=0.78,transform shape,font=\scriptsize\sffamily,
+    part/.style={rectangle,draw=black,thick,fill=blue!10,minimum width=1.5cm,
+                 minimum height=.75cm,align=center,font=\scriptsize\bfseries},
+    msg/.style={-{Stealth[length=2mm]},thick},
+    ret/.style={-{Stealth[length=2mm]},thick,dashed},
+    lbl/.style={font=\scriptsize,fill=white,inner sep=1pt}
+]
+\foreach \x/\name in {0/Khách hàng,2.2/API Gateway,4.4/PII Filter,6.6/Tác tử Điều phối,
+                      8.8/Bus Agent,11/Hotel Agent,13.2/PostgreSQL,15.4/Qdrant RRF}{
+    \node[part] at (\x,0) {\name};
+    \draw[dashed,gray,thick] (\x,-.4)--(\x,-8.2);
+}
+\draw[msg] (0,-.8)--node[lbl,above]{1. POST /chat}(2.2,-.8);
+\draw[msg] (2.2,-1.25)--node[lbl,above]{2. HMAC + PII}(4.4,-1.25);
+\draw[msg] (4.4,-1.7)--node[lbl,above]{3. Clean Query}(6.6,-1.7);
+\draw[msg] (6.6,-2.15)--node[lbl,above]{4. Dispatch Parallel}(8.8,-2.15);
+\draw[msg] (6.6,-2.55)--node[lbl,above]{4. Dispatch Parallel}(11,-2.55);
+\draw[msg] (8.8,-3.05)--node[lbl,above]{5. Search trips}(13.2,-3.05);
+\draw[ret] (13.2,-3.5)--node[lbl,above]{6. Bus schedule}(8.8,-3.5);
+\draw[msg] (11,-3.95)--node[lbl,above]{7. Search rooms}(13.2,-3.95);
+\draw[ret] (13.2,-4.4)--node[lbl,above]{8. Room conditions}(11,-4.4);
+\draw[msg] (6.6,-4.85)--node[lbl,above]{9. RRF policy query}(15.4,-4.85);
+\draw[ret] (15.4,-5.3)--node[lbl,above]{10. Policy context}(6.6,-5.3);
+\draw[msg] (6.6,-5.75)--node[lbl,above]{11. Constraint check $\Delta T$}(6.6,-5.75);
+\draw[ret] (6.6,-6.2)--node[lbl,above]{12. Markdown reply}(2.2,-6.2);
+\draw[ret] (2.2,-6.65)--node[lbl,above]{13. JSON + gap warning}(0,-6.65);
+\draw[msg] (6.6,-7.1)--node[lbl,above]{14. Notify operator}(11,-7.1);
 \end{tikzpicture}
 }
 \caption{Sơ đồ Tuần tự Luồng Suy luận Đa Tác tử (Multi-Agent CoT Sequence)}
@@ -55,56 +50,41 @@ msg/.style={->,>=stealth,thick},ret/.style={<-,>=stealth,thick,dashed}]
 \label{subsec:seq_acid_reservation}
 
 Khi khách hàng bấm nút hoặc yêu cầu giữ chỗ (Hold Reservation), hệ thống tuyệt đối không thực hiện ghi nhận tùy tiện mà kích hoạt quy trình giao dịch khóa bi quan nghiêm ngặt:
+Hình~\ref{fig:seq_acid_reservation} cho thấy hai nhánh của giao dịch: thành công khi còn đủ tồn kho và hủy bằng \texttt{ROLLBACK} khi tồn kho không đủ.
 
 \begin{figure}[htbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-    scale=0.88, every node/.style={transform shape},
-    font=\scriptsize\sffamily,
-    lifeline/.style={draw, thick, dashed, gray},
-    entity/.style={draw, thick, fill=blue!10, minimum width=2.0cm, minimum height=0.7cm, align=center},
-    msg/.style={->, >=stealth, thick},
-    ret/.style={<-, >=stealth, thick, dashed}
+    scale=0.86,transform shape,
+    part/.style={rectangle,draw=black,thick,fill=blue!10,minimum width=2.7cm,
+                 minimum height=.8cm,align=center,font=\footnotesize\bfseries},
+    msg/.style={-{Stealth[length=2.2mm]},thick},
+    ret/.style={-{Stealth[length=2.2mm]},thick,dashed},
+    lbl/.style={font=\scriptsize,fill=white,inner sep=1.5pt}
 ]
-
-% Các thực thể
-\node[entity] (usr) {Khách hàng};
-\node[entity, right=1.6cm of usr] (worker) {Reservation Worker};
-\node[entity, right=2.0cm of worker] (pg) {PostgreSQL 16};
-\node[entity, right=2.0cm of pg] (db_row) {Dòng bảng \texttt{bus\_trips}};
-
-% Đường sinh mệnh
-\draw[lifeline] (usr) -- ++(0,-7.8);
-\draw[lifeline] (worker) -- ++(0,-7.8);
-\draw[lifeline] (pg) -- ++(0,-7.8);
-\draw[lifeline] (db_row) -- ++(0,-7.8);
-
-% Luồng thông điệp
-\draw[msg] (usr.south) ++(0,-0.4) -- node[above] {1. Request 2 seats} ++(2.8,0);
-\draw[msg] (worker.south) ++(0,-1.0) -- node[above] {2. \texttt{BEGIN (READ COMMITTED)}} ++(3.0,0);
-\draw[msg] (worker.south) ++(0,-1.7) -- node[above] {3. \texttt{SELECT ... FOR UPDATE}} ++(3.0,0);
-
-\draw[msg] (pg.south) ++(0,-2.4) -- node[above] {4. Acquire row lock} ++(3.0,0);
-\draw[ret] (worker.south) ++(0,-3.1) -- node[above] {5. Return: \texttt{available\_seats = 4}} ++(3.0,0);
-
-\draw[draw=blue,thick,rounded corners] (worker.south) ++(-0.2,-3.5) rectangle ($(db_row.south)+(0.2,-7.2)$);
-\node[anchor=north west,fill=white,inner sep=1.5pt] at ($(worker.south)+(-0.2,-3.5)$) {\textbf{alt}};
-
-\draw[msg] (worker.south) ++(0,-3.8) -- ++(0.25,0)
-    node[right, align=left, fill=white, inner sep=1.5pt, font=\tiny] {6. Check: $4 \ge 2$ (in stock)};
-
-\node[anchor=north west,fill=white,inner sep=1.5pt,font=\tiny] at ($(worker.south)+(-0.1,-4.0)$)
-    {[available\_seats $\ge$ requested]};
-\draw[msg] (worker.south) ++(0,-4.5) -- node[above,fill=white,inner sep=1.5pt] {7. \texttt{UPDATE bus\_trips}} ++(3.0,0);
-\draw[msg] (worker.south) ++(0,-5.2) -- node[above,fill=white,inner sep=1.5pt] {8. \texttt{INSERT HOLD (TTL 15m)}} ++(3.0,0);
-\draw[msg] (worker.south) ++(0,-5.9) -- node[above,fill=white,inner sep=1.5pt] {9. \texttt{COMMIT}; release lock} ++(3.0,0);
-\draw[dashed] ($(worker.south)+(-0.1,-6.35)$) -- ($(db_row.south)+(0.1,-6.35)$);
-\node[anchor=north west,fill=white,inner sep=1.5pt,font=\tiny] at ($(worker.south)+(-0.1,-6.4)$)
-    {[available\_seats $<$ requested]};
-\draw[ret] (worker.south) ++(0,-6.75) -- node[above,fill=white,inner sep=1.5pt] {10. \texttt{ROLLBACK}; release lock} ++(3.0,0);
-\draw[ret] (usr.south) ++(0,-7.3) -- node[above,fill=white,inner sep=1.5pt] {11. Reservation success or out of stock} ++(2.8,0);
-
+\node[part] at (0,0) {Khách hàng};
+\node[part] at (3.8,0) {Reservation Worker};
+\node[part] at (7.8,0) {PostgreSQL 16};
+\node[part] at (11.8,0) {Dòng \texttt{bus\_trips}};
+\foreach \x in {0,3.8,7.8,11.8}{
+    \draw[dashed,gray!80,thick] (\x,-.4)--(\x,-10.5);
+}
+\draw[msg] (0,-1)--node[lbl,above]{1. Request 2 seats}(3.8,-1);
+\draw[msg] (3.8,-1.7)--node[lbl,above]{2. BEGIN READ COMMITTED}(7.8,-1.7);
+\draw[msg] (3.8,-2.4)--node[lbl,above]{3. SELECT ... FOR UPDATE}(7.8,-2.4);
+\draw[msg] (7.8,-3.1)--node[lbl,above]{4. Acquire row lock}(11.8,-3.1);
+\draw[ret] (7.8,-3.8)--node[lbl,above]{5. \texttt{available\_seats = 4}}(3.8,-3.8);
+\draw[thick,blue!75!black,rounded corners=2pt] (3.1,-4.4) rectangle (12.4,-9.2);
+\node[fill=blue!75!black,text=white,font=\scriptsize\bfseries,anchor=north west] at (3.1,-4.4) {alt};
+\node[lbl,anchor=north west] at (4.1,-4.45) {\texttt{[available\_seats >= requested]}};
+\draw[msg] (3.8,-5.3)--node[lbl,above]{6. UPDATE \texttt{bus\_trips}}(7.8,-5.3);
+\draw[msg] (3.8,-6.1)--node[lbl,above]{7. INSERT HOLD (15m)}(7.8,-6.1);
+\draw[msg] (3.8,-6.9)--node[lbl,above]{8. COMMIT; release lock}(7.8,-6.9);
+\draw[dashed,thick,blue!75!black] (3.1,-7.5)--(12.4,-7.5);
+\node[lbl,anchor=north west] at (4.1,-7.6) {\texttt{[available\_seats < requested]}};
+\draw[ret] (7.8,-8.6)--node[lbl,above]{9. ROLLBACK; release lock}(3.8,-8.6);
+\draw[ret] (3.8,-9.9)--node[lbl,above]{10. Success or out of stock}(0,-9.9);
 \end{tikzpicture}
 }
 \caption{Sơ đồ Tuần tự Giao dịch ACID Khóa Bi quan (Pessimistic Locking Reservation)}

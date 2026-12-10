@@ -47,7 +47,7 @@ Tập giá trị \texttt{intent} được chuẩn hóa đồng nhất với Bả
 \hline
 \texttt{bus\_results}, \texttt{hotel\_results} & \texttt{List[Dict]} & Bus/Hotel Specialist & Constraint Solver, \texttt{SYNTHESIS\_NODE}; Grounding kết quả tồn kho \\
 \hline
-\texttt{cross\_domain\_result} & \texttt{CrossDomainMatchResult} & Constraint Solver & \texttt{SYNTHESIS\_NODE}; xung đột và đề xuất điều chỉnh \\
+\texttt{cross\_domain\_result} & \texttt{\seqsplit{CrossDomainMatchResult}} & Constraint Solver & \texttt{SYNTHESIS\_NODE}; xung đột và đề xuất điều chỉnh \\
 \hline
 \texttt{policy\_context} & \texttt{List[str]} & Hybrid Retrieval & Negotiation/Synthesis; chính sách early check-in \\
 \hline
@@ -159,70 +159,43 @@ arrow/.style={->,>=stealth,thick}]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.7cm and 1.2cm,
-    font=\footnotesize\sffamily,
-    box/.style={draw, rounded corners=3pt, thick, align=center, fill=white, drop shadow},
-    client/.style={box, fill=blue!10, text width=3.4cm, minimum height=0.8cm},
-    gateway/.style={box, fill=orange!15, text width=4.0cm, minimum height=0.85cm},
-    agent/.style={box, fill=teal!15, text width=3.2cm, minimum height=0.85cm},
-    db/.style={box, fill=purple!15, text width=3.2cm, minimum height=0.85cm},
-    solver/.style={box, fill=yellow!20, text width=5.0cm, minimum height=0.9cm},
-    decision/.style={draw, diamond, aspect=2, thick, align=center, fill=red!10, text width=2.4cm, font=\scriptsize\sffamily},
-    negotiate/.style={box, fill=cyan!15, text width=3.8cm, minimum height=0.85cm},
-    output/.style={box, fill=green!15, text width=3.4cm, minimum height=0.9cm},
-    arrow/.style={->, >=stealth, thick}
+    scale=0.82, transform shape,
+    block/.style={rectangle,draw=black,thick,rounded corners=3pt,align=center,
+                  font=\footnotesize,minimum width=4cm,minimum height=1.1cm,inner sep=4pt},
+    db/.style={rectangle,draw=black,thick,fill=red!12,align=center,font=\footnotesize,
+               minimum width=4cm,minimum height=1.25cm,inner sep=4pt},
+    decision/.style={diamond,draw=black,thick,fill=red!10,aspect=2.2,align=center,
+                     font=\footnotesize,inner sep=2pt},
+    arr/.style={-{Stealth[length=2.3mm]},thick},
+    lbl/.style={font=\scriptsize,fill=white,inner sep=1.5pt}
 ]
-
-% 1. Tac nhan nguoi dung
-\node[client] (user) {\textbf{Người dùng Đa kênh}\\\scriptsize (Zalo OA / FB Messenger)};
-
-% 2. Gateway & PII
-\node[gateway, below=0.6cm of user] (gw) {\textbf{FastAPI Webhook / PII Engine}\\\scriptsize Ẩn danh hóa Regex: SĐT (\texttt{090****567}), Email};
-
-% 3. LangGraph Orchestrator
-\node[agent, below=0.7cm of gw, fill=teal!25, text width=4.6cm] (orch) {\textbf{LangGraph StateGraph Engine}\\\scriptsize Orchestrator Trung tâm (Star Topology)\\\scriptsize Cơ chế bảo vệ: \texttt{iteration\_count} $\le$ 3};
-
-% 4. Hai tac tu chuyen gia song song
-\node[agent, below left=0.9cm and 0.5cm of orch] (bus_agent) {\textbf{Bus Specialist}\\\scriptsize (Lọc chuyến, giờ xuất bến/đến)};
-\node[agent, below right=0.9cm and 0.5cm of orch] (hotel_agent) {\textbf{Hotel Specialist}\\\scriptsize (Lọc phòng, thú cưng, check-in)};
-
-% 5. CSDL & Vector Search
-\node[db, below=0.6cm of bus_agent] (db_bus) {\textbf{PostgreSQL 16}\\\scriptsize Khóa bi quan ACID\\\scriptsize (\texttt{SELECT ... FOR UPDATE})};
-\node[db, below=0.6cm of hotel_agent] (db_hotel) {\textbf{PostgreSQL 16 \& Qdrant}\\\scriptsize CSDL Tồn kho phòng trống\\\& Hybrid Search RRF ($k=60$)};
-
-% 6. Bo giai rang buoc CSP
-\node[solver, below=2.6cm of orch] (csp) {\textbf{Constraint Solver \& Conflict Detector}\\\scriptsize Mô hình CSP $\langle X, D, C \rangle$: Tính toán độ lệch giờ\\\scriptsize $\Delta T = T_{\text{checkin}}(X_{\text{hotel}}) - T_{\text{arr}}(X_{\text{bus}})$};
-
-% 7. Phan nhanh quyet dinh
-\node[decision, below=0.7cm of csp] (cond) {Xung đột?\\$\Delta T > 3\text{h}$?};
-
-% 8. Nut dam phan giai cuu lich trinh
-\node[negotiate, right=1.2cm of cond] (nego) {\textbf{Negotiation Node}\\\scriptsize Trích xuất chính sách Early Check-in\\\& Báo giá phụ thu / giữ hành lý};
-
-% 9. Dau ra da kenh
-\node[output, below left=0.9cm and 0.3cm of cond] (out_user) {\textbf{Kênh Khách hàng}\\\scriptsize Markdown tổng hợp lịch trình\\\& Cảnh báo lệch giờ thông minh};
-\node[output, below right=0.9cm and 0.3cm of cond] (out_owner) {\textbf{Kênh Chủ Doanh nghiệp}\\\scriptsize Thông báo ChatOps (Telegram/Zalo)\\\scriptsize Kèm nút bấm: \texttt{[Gọi ngay]}, \texttt{[Cọc]}};
-
-% Ket noi cac mui ten
-\draw[arrow] (user) -- node[right] {\scriptsize POST /chat} (gw);
-\draw[arrow] (gw) -- node[right] {\scriptsize Cleaned Query} (orch);
-
-\draw[arrow] (orch) -| node[above, near start, fill=white, inner sep=1.5pt] {\scriptsize Parallel Dispatch} (bus_agent);
-\draw[arrow] (orch) -| node[above, near start, fill=white, inner sep=1.5pt] {\scriptsize Parallel Dispatch} (hotel_agent);
-
-\draw[arrow] (bus_agent) -- node[right, fill=white, inner sep=1.5pt] {\scriptsize SQL Read} (db_bus);
-\draw[arrow] (hotel_agent) -- node[right, fill=white, inner sep=1.5pt] {\scriptsize SQL + RRF} (db_hotel);
-\draw[arrow] (db_bus) -| ++(0,-0.5) -| (bus_agent);
-\draw[arrow] (db_hotel) -| ++(0,-0.5) -| (hotel_agent);
-\draw[arrow] (bus_agent.south) -- ++(0,-0.35) -| (csp.north west);
-\draw[arrow] (hotel_agent.south) -- ++(0,-0.35) -| (csp.north east);
-\draw[arrow] (csp) -- node[right, fill=white, inner sep=1.5pt] {\scriptsize Iconflict} (cond);
-
-\draw[arrow] (cond.east) -- node[above, fill=white, inner sep=1.5pt] {\scriptsize Đúng (1)} (nego);
-\draw[arrow] (nego.south) |- (out_user.east);
-\draw[arrow] (nego.south) |- (out_owner.west);
-\draw[arrow] (cond.south) -- node[left, fill=white, inner sep=1.5pt] {\scriptsize Sai (0)} (out_user.north);
-\draw[arrow] (cond.east) to[bend right=20] node[right, fill=white, inner sep=1.5pt] {\scriptsize Khớp chuẩn} (out_owner.north);
+\node[block,fill=blue!12] (user) at (0,8.2) {\textbf{Người dùng Đa kênh}\\(Zalo OA / FB Messenger)};
+\node[block,fill=orange!15] (pii) at (0,6.4) {\textbf{FastAPI Webhook / PII Engine}\\Ẩn danh SĐT và Email};
+\node[block,fill=teal!15,minimum width=4.8cm] (orch) at (0,4.4) {\textbf{LangGraph StateGraph Engine}\\Orchestrator Trung tâm (Star Topology)};
+\node[block,fill=cyan!15] (bus) at (-5.2,2.3) {\textbf{Bus Specialist}\\Lọc chuyến và giờ xuất bến};
+\node[block,fill=cyan!15] (hotel) at (5.2,2.3) {\textbf{Hotel Specialist}\\Lọc phòng, thú cưng và check-in};
+\node[db] (pg_bus) at (-5.2,0.2) {\textbf{PostgreSQL 16}\\Khóa bi quan ACID};
+\node[db] (pg_hotel) at (5.2,0.2) {\textbf{PostgreSQL 16 \& Qdrant}\\Tồn kho phòng \& RRF ($k=60$)};
+\node[block,fill=yellow!20,minimum width=4.6cm] (solver) at (0,0.2) {\textbf{Constraint Solver}\\Mô hình CSP $\langle X,D,C\rangle$};
+\node[decision] (conflict) at (0,-2.1) {Xung đột?\\$\Delta T>3h?$};
+\node[block,fill=cyan!20,minimum width=4cm] (neg) at (5.2,-2.1) {\textbf{Negotiation Node}\\Early Check-in \& phụ thu};
+\node[block,fill=green!18,minimum width=4.2cm] (out_cust) at (-3.2,-4.6) {\textbf{Kênh Khách hàng}\\Markdown và cảnh báo lệch giờ};
+\node[block,fill=green!18,minimum width=4.2cm] (out_owner) at (3.2,-4.6) {\textbf{Kênh Chủ Doanh nghiệp}\\Telegram/Zalo ChatOps};
+\draw[arr] (user)--node[lbl,right]{POST /chat} (pii);
+\draw[arr] (pii)--node[lbl,right]{Cleaned Query} (orch);
+\draw[arr] (orch.west)-|node[lbl,above,pos=.25]{Parallel Dispatch} (bus.north);
+\draw[arr] (orch.east)-|node[lbl,above,pos=.25]{Parallel Dispatch} (hotel.north);
+\draw[arr] ([xshift=-4mm]bus.south)--([xshift=-4mm]pg_bus.north);
+\draw[arr] ([xshift=4mm]pg_bus.north)--node[lbl,right]{SQL Read} ([xshift=4mm]bus.south);
+\draw[arr] ([xshift=-4mm]hotel.south)--([xshift=-4mm]pg_hotel.north);
+\draw[arr] ([xshift=4mm]pg_hotel.north)--node[lbl,right]{SQL + RRF} ([xshift=4mm]hotel.south);
+\draw[arr] (bus.south east)--(solver.north west);
+\draw[arr] (hotel.south west)--(solver.north east);
+\draw[arr] (solver)--node[lbl,right]{Xung đột} (conflict);
+\draw[arr] (conflict)--node[lbl,above]{Có} (neg);
+\draw[arr] (neg.south)|-(out_owner.north);
+\draw[arr] (conflict.south)--node[lbl,left]{Không} (out_cust.north);
+\draw[arr] (conflict.east)-|node[lbl,below,pos=.25]{Khớp chuẩn} (out_owner.north);
 
 \end{tikzpicture}
 }

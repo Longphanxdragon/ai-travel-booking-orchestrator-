@@ -1,0 +1,31 @@
+\clearpage
+\section{Runbook Triển khai, Theo dõi và Khôi phục}
+\label{sec:deployment_runbook}
+
+Quy trình triển khai mục tiêu bắt đầu bằng việc nạp cấu hình môi trường, kiểm tra secret quản trị cơ sở dữ liệu và xây dựng image FastAPI ở phiên bản cố định. Sau khi container khởi động, đội vận hành kiểm tra \texttt{/health}, kết nối PostgreSQL bằng \texttt{pg\_isready}, kết nối Qdrant trên cổng 6333 và các biến môi trường \texttt{DATABASE\_URL}, \texttt{QDRANT\_URL}. Chỉ khi ba hạng mục này đạt, image mới được chuyển vào luồng canary hoặc định tuyến một phần lưu lượng.
+
+Trong giai đoạn canary, \texttt{/metrics} được theo dõi theo cửa sổ 5--15 phút. Các chỉ báo quan trọng gồm tổng request, phân phối intent, tỷ lệ 429 của Rate Limiter, số lần Circuit Breaker ở trạng thái \texttt{OPEN}, số PII redaction và tỷ lệ phản hồi fallback. Chỉ số thực tế cần đối chiếu trước và sau triển khai để xác định hồi quy; không sử dụng kết quả in-memory làm baseline production khi chưa chạy tải thử PostgreSQL/Qdrant.
+
+Nếu lỗi tăng đột biến, quy trình rollback ưu tiên dừng traffic vào container mới, giữ nguyên volume PostgreSQL/Qdrant và quay lại image FastAPI đã xác nhận. Khi đã có tích hợp PostgreSQL thật, migration DDL phải được kiểm tra đảo ngược trước khi triển khai; nếu migration không hỗ trợ rollback an toàn, hệ thống phải thực hiện backup và migration cẩn thận thay vì chạy xóa/cập nhật dữ liệu trong giờ cao điểm.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|p{2.3cm}|p{3.5cm}|p{3.1cm}|p{4.2cm}|}
+\hline
+\textbf{Giai đoạn} & \textbf{Kiểm tra bắt buộc} & \textbf{Chỉ báo theo dõi} & \textbf{Hành động sai lệch} \\
+\hline
+Khởi động & Health, secret, database/Qdrant & HTTP 200, readiness, startup error & Dừng luồng traffic, kiểm tra cấu hình và dependency \\
+\hline
+Canary & Kết quả chat/hold mẫu & p95, 429, guardrail blocks & Thu hẹp traffic, tách request sai, tăng log truy vết \\
+\hline
+Phân phối & Tồn kho và response từ API & CSP conflicts, ACID holds, fallback & Rollback image và volume nếu giao dịch không nhất quán \\
+\hline
+Sau triển khai & Audit log và backup & Metric ổn định 30--60 phút & Đóng ghi nhận release, lưu trace và phản hồi sự cố \\
+\hline
+\end{tabular}
+\caption{Runbook rút gọn kiểm tra triển khai và phục hồi dịch vụ}
+\label{tab:deployment_runbook}
+\end{table}
+
+\noindent Toàn bộ ngưỡng, thời gian canary và quy mô traffic trong runbook trên là đề xuất vận hành; chưa được xác nhận bằng benchmark hoặc tải thử của nguyên mẫu. Các benchmark tải, đo phân vị và kiểm thử rollback container cần được bổ sung trước khi runbook trở thành SOP production chính thức.

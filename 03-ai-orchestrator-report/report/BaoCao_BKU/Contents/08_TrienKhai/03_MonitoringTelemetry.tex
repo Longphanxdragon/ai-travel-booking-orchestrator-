@@ -1,0 +1,40 @@
+\section{Giám sát Vận hành, Health Check và Telemetry}
+\label{sec:monitoring_telemetry}
+
+Endpoint \texttt{GET /health} cung cấp liveness cơ bản của FastAPI: trạng thái \texttt{healthy}, tên dịch vụ, phiên bản và môi trường. Trong triển khai Docker/Kubernetes, health check chỉ nên đánh giá khả năng phản hồi HTTP; readiness nên bổ sung kiểm tra kết nối PostgreSQL, Qdrant và các adapter bên ngoài trước khi đưa container vào luồng lưu lượng.
+
+Endpoint \texttt{GET /metrics} hiện lấy snapshot từ registry telemetry trong bộ nhớ. Registry ghi tổng số yêu cầu, phân phối theo từng loại \texttt{intent}, độ trễ \texttt{p50/p95/p99}, số PII được che, số Hybrid Search RRF và số CSP conflict; đồng thời đếm \texttt{fallback\_triggered}, \texttt{guardrail\_blocks}, \texttt{rate\_limit\_blocks} và kết quả giữ chỗ ACID khi các counter tương ứng được kích hoạt. Trạng thái Circuit Breaker là thuộc tính guardrail hiện thời, chưa được registry telemetry nêu trong snapshot hiện tại; tích hợp mục tiêu cần export riêng trạng thái \texttt{CLOSED/OPEN/HALF\_OPEN} và \texttt{failure\_count}.
+
+Trong ca \texttt{test\_api\_chat\_and\_telemetry\_flow}, kiểm thử gọi \texttt{/health} nhận HTTP 200, gọi \texttt{/api/v1/chat} nhận \texttt{ChatResponse}, rồi gọi \texttt{/metrics} và xác nhận \texttt{total\_requests >= 1}. Luồng này xác minh cổng API và registry in-memory, nhưng chưa xác minh Prometheus scraping, dashboard, lưu trữ time-series hoặc cảnh báo vận hành production.
+
+\subsection*{Quy trình vận hành tối thiểu khi triển khai mục tiêu}
+\addcontentsline{toc}{subsection}{Quy trình vận hành tối thiểu khi triển khai mục tiêu}
+
+Trước khi mở lưu lượng, người vận hành cần xác nhận ba hạng mục. Thứ nhất, \texttt{/health} phải trả HTTP 200 sau khi container khởi động và \texttt{pg\_isready} báo cơ sở dữ liệu sẵn sàng. Thứ hai, khi \texttt{/metrics} không còn bộ đếm guardrail ở trạng thái mặc định, dashboard phải ghi riêng PII redaction, \texttt{fallback\_triggered}, \texttt{rate\_limit\_blocks} và \texttt{prompt\_injection\_blocks}. Thứ ba, một probe giả lập giữ chỗ trong môi trường staging phải xác nhận PostgreSQL trừ tồn kho và sinh TTL giữ chỗ thay vì chỉ chạy bộ đếm in-memory.
+
+Trong vận hành thực tế, log ứng dụng nên gắn \texttt{trace\_id}, \texttt{session\_id} đã được ẩn danh, loại intent và kết quả guardrail. Không ghi nội dung tin nhắn thô hoặc PII gốc vào log; dữ liệu phân tích được gửi từ đường ống đã lọc qua \texttt{ConversationDataCleaner}. Ngưỡng cảnh báo có thể bắt đầu với tỷ lệ HTTP 429, tỷ lệ \texttt{CSP} phát hiện lệch giờ, độ trễ p95 của API và số lần Circuit Breaker chuyển sang \texttt{OPEN}; các ngưỡng này cần được hiệu chỉnh bằng tải thử trên môi trường staging trước khi coi là SLO production.
+
+\subsection{Danh mục nghiệm thu triển khai mục tiêu}
+\label{subsec:deployment_acceptance}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|p{3.1cm}|p{4.0cm}|p{3.0cm}|p{4.0cm}|}
+\hline
+\textbf{Hạng mục} & \textbf{Điều kiện nghiệm thu} & \textbf{Cách xác nhận} & \textbf{Trạng thái hiện tại} \\
+\hline
+API \& health & Container phản hồi \texttt{/health} và endpoint chat & HTTP client và ASGI test & Kiểm thử chức năng in-memory đã đạt \\
+\hline
+Dữ liệu nghiệp vụ & PostgreSQL nạp DDL và khối dữ liệu, Qdrant khởi chạy & Compose healthcheck và truy vấn & Cấu hình mục tiêu; chưa chạy trong bộ test hiện tại \\
+\hline
+Khóa giao dịch & Giao dịch giữ chỗ không âm tồn kho & Test integration trên PostgreSQL & Chưa thay thế mô phỏng in-memory \\
+\hline
+Telemetry & Metrics intent, guardrail, fallback và circuit state & Dashboard/scrape endpoint & Registry in-memory đã có; exporter production cần bổ sung \\
+\hline
+\end{tabular}
+\caption{Danh mục nghiệm thu triển khai mục tiêu của ai-agent-api}
+\label{tab:deployment_acceptance}
+\end{table}
+
+\noindent Bảng~\ref{tab:deployment_acceptance} tách biệt rõ điều đã kiểm chứng trong nguyên mẫu khỏi các điều kiện cần nghiệm thu tiếp trên PostgreSQL, Qdrant và hạ tầng production. Cách tách ranh giới này ngăn kết quả kiểm thử chức năng in-memory bị trình bày như bằng chứng triển khai container hoặc benchmark tải.

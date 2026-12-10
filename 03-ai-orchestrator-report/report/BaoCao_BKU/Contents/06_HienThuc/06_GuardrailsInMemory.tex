@@ -1,0 +1,28 @@
+\section{Chi tiết Hiện thực Cơ chế Kiểm soát Trạng thái và Guardrails trong Bộ nhớ}
+\label{sec:in_memory_guardrails}
+
+Trong nguyên mẫu, ba lớp bảo vệ của Algorithm~\ref{alg:system_guardrails} được lưu hoàn toàn trong tiến trình Python đang chạy. Circuit Breaker sử dụng ba giá trị trạng thái \texttt{CLOSED}, \texttt{OPEN} và \texttt{HALF\_OPEN}. Khi bắt đầu chạy, cầu dao ở trạng thái \texttt{CLOSED} và không có lỗi. Mỗi lần gọi thất bại làm tăng \texttt{failure\_count}; sau ba lỗi liên tiếp (\texttt{failure\_threshold = 3}), cầu dao chuyển sang \texttt{OPEN} và ghi thời điểm lỗi cuối cùng. Trong trạng thái \texttt{OPEN}, yêu cầu tiếp theo bị chặn Fail-Fast cho tới khi thời gian chờ \texttt{recovery\_timeout = 30 giây} trôi qua; yêu cầu đầu tiên sau thời điểm đó được phép qua trong trạng thái \texttt{HALF\_OPEN}. Ghi nhận thành công đóng lại cầu dao và đặt lại bộ đếm; thất bại trong \texttt{HALF\_OPEN} đưa cầu dao trở lại \texttt{OPEN}.
+
+Sliding Window Rate Limiter lưu một hàng đợi \texttt{collections.deque} cho mỗi khóa \texttt{session\_id} hoặc địa chỉ khách hàng. Khi nhận yêu cầu, nguyên mẫu tính cửa sổ bắt đầu \(W_{\text{start}}=t_{\text{now}}-\Delta W\), với $\Delta W=60$ giây, sau đó dùng \texttt{popleft()} để loại liên tiếp các mốc nhỏ hơn cửa sổ bắt đầu. Nếu độ dài hàng đợi đã đạt cấu hình tối đa, yêu cầu mới bị chặn; ngược lại thời điểm mới được thêm vào cuối hàng đợi.
+
+Token Budget và Prompt Injection Guard kiểm tra độ dài và nội dung tin nhắn trước khi xử lý điều phối. Regex phát hiện các mẫu \texttt{ignore\textbackslash s+(all\textbackslash s+)?previous\textbackslash s+instructions}, \texttt{system\textbackslash s*prompt} và \texttt{drop\textbackslash s+table\textbackslash s+}; nguyên mẫu cũng có các mẫu tiếng Việt và cảnh báo báo giá bằng 0 đồng. Giới hạn độ dài được ước lượng bằng số token BPE thực nghiệm từ số từ và số ký tự; tin nhắn vượt hạn mức được trả về mã lỗi ngân sách thay vì chuyển tiếp vào tác tử AI.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|p{2.5cm}|p{2.5cm}|p{2.6cm}|p{3.6cm}|}
+\hline
+\textbf{Lớp Guardrail} & \textbf{Tham số mặc định} & \textbf{Trạng thái/biến lưu} & \textbf{Hành vi kiểm soát} \\
+\hline
+Circuit Breaker & Ngưỡng lỗi $3$; timeout phục hồi $30$ giây & \texttt{CLOSED/OPEN/HALF\_OPEN}; bộ đếm lỗi; thời điểm lỗi cuối & Ba thất bại liên tiếp mở cầu dao; sau $30$ giây thử một lần \texttt{HALF\_OPEN} \\
+\hline
+Sliding Window Limiter & Cửa sổ $\Delta W=60$ giây; $2$ yêu cầu/phút trong test & \texttt{Dict[key, deque[timestamp]]} & Loại mốc cũ ở đầu; chặn khi số mốc còn lại đã đạt giới hạn \\
+\hline
+Prompt Injection Guard & Regex phân biệt mẫu chỉ thị xâm nhập & Danh sách pattern đã biên dịch; mã lỗi quyết định & Chặn \texttt{ignore previous instructions}, \texttt{system prompt}, \texttt{drop table} và mẫu tương đương \\
+\hline
+Token Budget Guard & Hạn mức mỗi lượt và mỗi phiên theo cấu hình & Ước lượng token/lượt; số token tích lũy phiên & Chặn tin nhắn quá dài hoặc vượt ngân sách của phiên \\
+\hline
+\end{tabular}
+\caption{Đặc tả tham số cấu hình mặc định của các lớp bảo vệ Guardrails trong nguyên mẫu}
+\label{tab:guardrails_default_config}
+\end{table}

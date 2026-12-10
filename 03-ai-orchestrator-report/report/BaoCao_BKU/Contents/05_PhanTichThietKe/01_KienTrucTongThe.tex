@@ -45,55 +45,41 @@
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.8cm and 1.2cm,
-    font=\footnotesize\sffamily,
-    box/.style={draw, rounded corners=3pt, thick, align=center, fill=white},
-    client/.style={box, fill=blue!10, text width=2.8cm, minimum height=0.9cm},
-    gateway/.style={box, fill=orange!15, text width=3.0cm, minimum height=0.8cm},
-    agent/.style={box, fill=teal!15, text width=2.5cm, minimum height=0.8cm},
-    db/.style={box, fill=purple!15, text width=2.8cm, minimum height=0.8cm},
-    flywheel/.style={box, fill=green!15, text width=3.0cm, minimum height=0.8cm},
-    arrow/.style={->, >=stealth, thick},
-    labeltag/.style={fill=white, inner sep=1.5pt, font=\scriptsize}
+    scale=0.82, transform shape,
+    box/.style={rectangle, draw=black, thick, rounded corners=2pt, align=center,
+                font=\footnotesize, minimum height=1cm, inner sep=4pt, fill=white},
+    tier/.style={rectangle, draw=black!60, dashed, thick, rounded corners=4pt, inner sep=8pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.2pt}
 ]
-\node[client] (user) at (-5.2,0) {\textbf{Khách hàng Đa kênh}\\Zalo OA / FB / Web};
-\node[client, below=1.7cm of user] (owner) {\textbf{Chủ Doanh nghiệp}\\Telegram / Zalo ChatOps};
-\node[gateway] (gw) at (-2.3,0.8) {\textbf{FastAPI Gateway}\\HMAC Validator};
-\node[gateway, below=0.7cm of gw] (pii) {\textbf{PII Anonymizer}\\Che SĐT / Email};
-\node[agent] (orch) at (1.4,0.8) {\textbf{Orchestrator Agent}\\StateGraph Engine};
-\node[agent, below left=1.0cm and 0.2cm of orch] (bus) {\textbf{Bus Specialist}};
-\node[agent, below=1.0cm of orch] (hotel) {\textbf{Hotel Specialist}};
-\node[agent, below right=1.0cm and 0.2cm of orch] (solver) {\textbf{Constraint Solver}};
-\node[db, right=1.0cm of bus] (pgbus) {\textbf{PostgreSQL 16}\\Bus};
-\node[db, right=1.0cm of hotel] (pghotel) {\textbf{PostgreSQL 16}\\Hotel};
-\node[db, right=1.0cm of solver] (qdrant) {\textbf{Qdrant Hybrid DB}\\BM25 + Dense RRF};
-\node[db, below=1.1cm of pgbus] (vexere) {\textbf{VeXeRe Live Adapter}};
-\node[flywheel, below=1.0cm of vexere] (lake) {\textbf{Data Flywheel Lake}\\\texttt{travel\_intents\_lake}};
-
-\node[draw=gray,dashed,rounded corners,fit=(gw)(pii),
-      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 1 --- Cổng Giao tiếp \& Bảo mật}}}] {};
-\node[draw=gray,dashed,rounded corners,fit=(orch)(bus)(hotel)(solver),
-      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 2 --- Bộ não Đa Tác tử Điều phối}}}] {};
-\node[draw=gray,dashed,rounded corners,fit=(pgbus)(pghotel)(qdrant)(vexere),
-      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 3 --- Dữ liệu \& Tìm kiếm Lai}}}] {};
-\node[draw=gray,dashed,rounded corners,fit=(lake),
-      inner xsep=12pt,inner ysep=10pt,label={[above]{\textbf{Tầng 4 --- Đường ống Bánh đà Dữ liệu}}}] {};
-
-\draw[arrow] (user) -- node[labeltag,above]{POST /chat} (gw);
-\draw[arrow] (gw) -- (pii);
-\draw[arrow] (pii.east) -- node[labeltag,above]{Clean Query} (orch.west);
-\draw[arrow] (orch) -- (bus);
-\draw[arrow] (orch) -- (hotel);
-\draw[arrow] (orch) -- (solver);
-\draw[arrow] (bus) -- node[labeltag,above]{SQL} (pgbus);
-\draw[arrow] (hotel) -- node[labeltag,above]{SQL} (pghotel);
-\draw[arrow] (hotel) -- node[labeltag,above,sloped]{RRF} (qdrant);
-\draw[arrow] (vexere) -- (pgbus);
-\draw[arrow] (bus) |- node[labeltag,left]{Plan \& Gap} (solver);
-\draw[arrow, dashed, red] (orch.north) -- ++(0,1.0) -| node[labeltag,near start,above]{JSON Response (NFR target)} (user.north);
-\draw[arrow, dotted, thick] (pii.south) -| node[labeltag,left]{Async Task (Non-blocking)} (lake.west);
-\draw[arrow, dashed, blue] (owner) -- ++(2.0,0) |- (gw.south);
-\draw[arrow, dashed, blue] (orch.east) -| ++(1.0,0) |- (owner.east);
+\node[box,fill=blue!8,minimum width=2.8cm] (client) at (-7.2,2.2) {\textbf{Khách hàng Đa kênh}\\Zalo OA / FB / Web};
+\node[box,fill=blue!8,minimum width=2.8cm] (owner) at (-7.2,-2.2) {\textbf{Chủ Doanh nghiệp}\\Telegram / Zalo ChatOps};
+\node[box,fill=yellow!15,minimum width=3.1cm] (gateway) at (-3.2,3.0) {\textbf{FastAPI Gateway}\\HMAC Validator};
+\node[box,fill=yellow!15,minimum width=3.1cm] (pii) at (-3.2,1.0) {\textbf{PII Anonymizer}\\Che SĐT / Email};
+\node[box,fill=red!10,minimum width=3.2cm] (orch) at (0.8,2.2) {\textbf{Orchestrator Agent}\\StateGraph Engine};
+\node[box,fill=purple!10,minimum width=2.7cm] (pg_bus) at (2.2,-0.3) {\textbf{PostgreSQL 16}\\Bus Inventory};
+\node[box,fill=purple!10,minimum width=2.7cm] (pg_hotel) at (5.3,-0.3) {\textbf{PostgreSQL 16}\\Hotel Inventory};
+\node[box,fill=purple!10,minimum width=3cm] (qdrant) at (8.6,-0.3) {\textbf{Qdrant Hybrid DB}\\BM25 + Dense RRF};
+\node[box,fill=purple!10,minimum width=3.2cm] (vexere) at (2.2,-2.2) {\textbf{VeXeRe Live Adapter}};
+\node[box,fill=green!12,minimum width=3.6cm] (lake) at (2.2,-4.5) {\textbf{Data Flywheel Lake}\\\texttt{travel\_intents\_lake}};
+\node[tier,label={[font=\scriptsize\bfseries,anchor=south]north:Tầng 1 --- Cổng Giao tiếp},
+    minimum width=3.6cm,minimum height=3.9cm] at (-3.2,2.15) {};
+\node[tier,label={[font=\scriptsize\bfseries,anchor=south]north:Tầng 2 --- Đa Tác tử},
+    minimum width=3.6cm,minimum height=3cm] at (0.8,2.6) {};
+\draw[tier] (0.4,-3) rectangle (10.3,0.6);
+\node[font=\scriptsize\bfseries,anchor=south] at (5.35,0.65) {Tầng 3 — Dữ liệu Nền tảng \& Tìm kiếm Lai};
+\draw[tier] (0.1,-5.3) rectangle (4.3,-3.6);
+\node[font=\scriptsize\bfseries,anchor=south] at (2.2,-3.55) {Tầng 4 — Đường ống Bánh đà Dữ liệu};
+\draw[arr] (client.east)--node[lbl,above,yshift=2pt]{POST /chat} (gateway.west);
+\draw[arr] (gateway.south)--(pii.north);
+\draw[arr] (pii.east)--node[lbl,above,sloped]{Clean Query} (orch.west);
+\draw[arr] (orch.south)--node[lbl,left]{SQL} (pg_bus.north);
+\draw[arr] (orch.east)-|node[lbl,above,pos=.25]{SQL} (pg_hotel.north);
+\draw[arr] (orch.north east)-|node[lbl,above,pos=.35]{RRF} (qdrant.north);
+\draw[arr,dashed] (pg_bus.south)--(vexere.north);
+\draw[arr,blue!70!black] (orch.south west)|-node[lbl,above,pos=.75]{Plan \& Gap} (owner.east);
+\draw[arr,dotted,thick] (pii.south)|-node[lbl,below,pos=.72]{Async Task (Non-blocking)} (lake.west);
+\draw[arr,red!80!black,dashed] (orch.north)--++(0,1.15cm)-|node[lbl,above,pos=.25]{JSON Response (NFR target)} (client.north);
 
 \end{tikzpicture}
 }

@@ -3,3 +3,44 @@
 Kiểm thử \texttt{test\_pydantic\_schemas\_backward\_compatibility} xác nhận các trường hợp đồng chính vẫn được khởi tạo; kiểm thử \texttt{test\_pii\_anonymization\_privacy} xác nhận các mẫu số điện thoại, email và CCCD được che trước khi tiếp tục xử lý. Các kiểm thử điều phối xác nhận phản hồi khớp với dữ liệu mẫu cho một số kịch bản xe và lưu trú.
 
 Không suy rộng các kiểm thử mẫu thành tỷ lệ ảo giác bằng 0\% trên mọi yêu cầu. Faithfulness/RAGAS và tỷ lệ sai tồn kho trên một tập đánh giá đủ lớn chưa được đo; các chỉ tiêu tương ứng trong NFR-02 vẫn là mục tiêu cần xác minh.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|p{5.1cm}|p{5.1cm}|p{4.2cm}|}
+\hline
+\textbf{Chuỗi đầu vào mẫu} & \textbf{Chuỗi sau \texttt{anonymize\_pii()}} & \textbf{Loại PII được che} \\
+\hline
+\texttt{Liên hệ 0901234567 để đặt vé} & \texttt{Liên hệ 090****567 để đặt vé} & Số điện thoại đầu số 090 \\
+\hline
+\texttt{Số di động 0387654321} & \texttt{Số di động 038****321} & Số điện thoại đầu số 038 \\
+\hline
+\texttt{Email cá nhân long.pham@gmail.com} & \texttt{Email cá nhân [PROTECTED\_EMAIL]} & Địa chỉ email \\
+\hline
+\texttt{CCCD 079203001234 cần xác minh} & \texttt{CCCD [PROTECTED\_ID] cần xác minh} & CCCD 12 số \\
+\hline
+\end{tabular}
+\caption{Ma trận kiểm thử đầu vào/đầu ra của bộ lọc ẩn danh hóa PII (\texttt{test\_pii\_anonymization\_privacy})}
+\label{tab:pii_masking_matrix}
+\end{table}
+
+\noindent Ma trận trên mô tả kỳ vọng của hàm \texttt{anonymize\_pii()} đối với dữ liệu trong kiểm thử. Sau khi che CCCD, số điện thoại và email, chuỗi đầu ra không còn chứa chuỗi PII gốc. Kết quả này xác nhận hàm lọc trên các mẫu cụ thể, không phải chứng minh con người hoặc dịch vụ bên ngoài không thể truy vết lại danh tính.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{|p{1.95cm}|p{2.25cm}|p{1.95cm}|p{3.15cm}|p{3.7cm}|}
+\hline
+\textbf{Trạng thái} & \textbf{Phiên/tác nhân} & \textbf{Yêu cầu ghế} & \textbf{Kết quả} & \textbf{Tồn kho sau bước} \\
+\hline
+Ban đầu & Chuyến \texttt{BUS-SG-DL-2300} & 4 ghế & Trạng thái sạch & 4 ghế \\
+\hline
+Yêu cầu 1 & \texttt{user\_alpha} & Giữ 3 ghế & \texttt{SUCCESS}; có reservation ID & Còn 1 ghế \\
+\hline
+Yêu cầu 2 & \texttt{user\_beta} & Giữ 2 ghế & \texttt{OUT\_OF\_STOCK}; không tạo giữ chỗ mới & Giữ nguyên 1 ghế; không âm tồn kho \\
+\hline
+\end{tabular}
+\caption{Truy vết trạng thái tồn kho qua các bước của ca kiểm thử giữ chỗ tuần tự (\texttt{test\_acid\_pessimistic\_locking\_concurrency})}
+\label{tab:inventory_hold_trace}
+\end{table}
+\noindent Ca kiểm thử \texttt{test\_acid\_pessimistic\_locking\_concurrency} chạy tuần tự hai giao dịch trên bộ dữ liệu in-memory. Nó chứng minh cơ chế trừ tồn kho/ngăn âm ghế của nguyên mẫu; chưa mô phỏng hai transaction PostgreSQL đồng thời trên PostgreSQL 16.

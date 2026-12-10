@@ -13,3 +13,31 @@ Kiểm thử giữ chỗ mô phỏng tồn kho trong bộ nhớ và xác nhận 
     \item \textbf{Tính hợp lệ bên ngoài:} Kết quả chỉ áp dụng cho dữ liệu và tình huống mẫu hiện có. Chưa có thử nghiệm với người dùng thực, nhiều nhà cung cấp hoặc các miền du lịch khác.
     \item \textbf{Khả năng tái lập:} Tên ca kiểm thử và lệnh chạy được cung cấp tại Bảng~\ref{tab:functional_test_inventory}; để so sánh hiệu năng cần bổ sung cấu hình môi trường, tải thử, số lần lặp và cách tổng hợp số liệu.
 \end{itemize}
+
+    \begin{lstlisting}[language=Python,caption={Cấu trúc truy vết ChatResponse của ca kiểm thử \texttt{test\_orchestrator\_cross\_domain\_reasoning\_and\_csp}},label={lst:cross_domain_chat_response}]
+    {
+      "session_id": "test_suite_01",
+      "reply": "Phuong tien (Da Lat): Dien Linh Limousine khoi hanh 23:00, cap ben 06:15. Hien con 4 ghe.\n\nLuu tru (Da Lat): Homestay Thung Lung May, nhan phong tieu chuan 14:00, con 2 phong, phu thu nhan phong som 150.000 VND.\n\nLuu y lich trinh: Khoang cho 7.75 gio, xu ly bang nhan phong som hoac gui hanh ly.\n\nHOLD_SEAT: giu cho BUS-SG-DL-2300.\nREDIRECT_OPERATOR: chuyen huong toi tong dai/le tan.",
+      "intent_detected": "COMBO_INQUIRY",
+      "actions": [
+        {
+          "type": "HOLD_SEAT",
+          "payload": {
+            "trip_id": "BUS-SG-DL-2300",
+            "room_id": "HOTEL-DL-02",
+            "destination": "Da Lat"
+          }
+        },
+        {
+          "type": "REDIRECT_OPERATOR",
+          "payload": {
+            "destination": "Da Lat"
+          }
+        }
+      ],
+      "latency_ms": null,
+      "trace_id": "test_trace"
+    }
+    \end{lstlisting}
+
+    \noindent Listing~\ref{lst:cross_domain_chat_response} là hình thức truy vết cấu trúc mong muốn dành cho ca combo xe--phòng. Khoảng chờ được tính chính xác bằng \(14{:}00-06{:}15=7.75\) giờ. Hai nút \texttt{HOLD\_SEAT} và \texttt{REDIRECT\_OPERATOR} mô tả hành động giữ chỗ và chuyển sang nhân viên vận hành; chuỗi \texttt{reply} ghi rõ phụ thu nhận phòng sớm $150.000$đ. Trường hợp hiện thực hóa chi tiết cần đối soát lại với \texttt{ChatResponse} trong mã nguồn và test trước khi công bố như phản hồi production.

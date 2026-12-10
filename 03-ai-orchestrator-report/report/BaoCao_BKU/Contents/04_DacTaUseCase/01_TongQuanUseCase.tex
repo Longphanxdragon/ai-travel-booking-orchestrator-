@@ -46,68 +46,51 @@ Toàn bộ các ca sử dụng của hệ thống được phân rã thành 5 ph
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-    scale=0.82, every node/.style={transform shape},
-    font=\scriptsize\sffamily,
-    usecase/.style={draw, thick, ellipse, minimum width=3.1cm, minimum height=0.82cm, align=center, fill=yellow!15},
-    systembox/.style={draw, thick, dashed, rectangle, rounded corners=6pt, fill=gray!5, inner sep=18pt}
+    scale=0.88, transform shape,
+    uc/.style={ellipse,draw=black,thick,minimum width=5.2cm,minimum height=1.05cm,
+               align=center,font=\footnotesize,inner sep=2pt,fill=white},
+    actor/.style={font=\footnotesize\bfseries,align=center},
+    rel/.style={-{Stealth[length=2.2mm]},dashed,thick},
+    assoc/.style={thick}
 ]
-
-\node[systembox, minimum width=10.8cm, minimum height=16.2cm,
-      label={[anchor=south,yshift=1.2cm]\textbf{\large HỆ THỐNG AI TRAVEL BOOKING ORCHESTRATOR}}] (sys) at (4.8,-5.7) {};
-
-\node[coordinate] (user) at (-1.8,-4.1) {};
-\draw[thick] (-1.8,-3.5) circle (0.22);
-\draw[thick] (-1.8,-3.72)--(-1.8,-4.45);
-\draw[thick] (-2.22,-4.05)--(-1.8,-3.98)--(-1.38,-4.05);
-\draw[thick] (-1.8,-4.45)--(-2.15,-4.95)--(-1.45,-4.95);
-\node at (-1.8,-5.25) {\textbf{Khách hàng}};
-
-\node[coordinate] (owner) at (11.4,-1.8) {};
-\draw[thick] (11.4,-1.2) circle (0.22);
-\draw[thick] (11.4,-1.42)--(11.4,-2.15);
-\draw[thick] (10.98,-1.75)--(11.4,-1.68)--(11.82,-1.75);
-\draw[thick] (11.4,-2.15)--(11.05,-2.65)--(11.75,-2.65);
-\node at (11.4,-3.0) {\textbf{Chủ Doanh nghiệp}};
-
-\node[coordinate] (ext) at (11.4,-9.2) {};
-\draw[thick] (11.4,-8.6) circle (0.22);
-\draw[thick] (11.4,-8.82)--(11.4,-9.55);
-\draw[thick] (10.98,-9.15)--(11.4,-9.08)--(11.82,-9.15);
-\draw[thick] (11.4,-9.55)--(11.05,-10.05)--(11.75,-10.05);
-\node[align=center] at (11.4,-10.35) {\textbf{Hệ thống Ngoại vi}\\Zalo OA / Telegram};
-
-% Các Ca Sử dụng (Use Cases)
-\node[usecase] (uc1) at (4.8, 0.2) {\textbf{UC-01:} Tiếp nhận yêu cầu \&\\bảo vệ thông tin cá nhân};
-\node[usecase] (uc2) at (3.2,-2.1) {\textbf{UC-02:} Tư vấn lựa chọn\\phương tiện};
-\node[usecase] (uc3) at (6.4,-2.1) {\textbf{UC-03:} Tư vấn lựa chọn\\lưu trú và chính sách};
-\node[usecase] (uc4) at (3.2,-4.8) {\textbf{UC-04:} Tư vấn lịch trình\\kết hợp};
-\node[usecase] (uc5) at (6.4,-4.8) {\textbf{UC-05:} Yêu cầu\\giữ chỗ tạm thời};
-\node[usecase] (uc6) at (3.2,-7.5) {\textbf{UC-06:} Thông báo người phụ trách\\và chuyển tiếp hội thoại};
-\node[usecase] (uc7) at (6.4,-9.8) {\textbf{UC-07:} Tổng hợp nhu cầu tư vấn\\đã bảo vệ quyền riêng tư};
-
-% Liên kết từ Khách hàng
-\draw[thick] (user) -- (uc1);
-\draw[thick] (user) -- (uc2);
-\draw[thick] (user) -- (uc3);
-\draw[thick] (user) -- (uc4);
-\draw[thick] (user) -- (uc5);
-
-% Liên kết từ Chủ Doanh nghiệp
-\draw[thick] (owner) -- (uc6);
-
-% Liên kết từ Hệ thống Ngoại vi
-\draw[thick] (ext) -- (uc2);
-\draw[thick] (ext) -- (uc3);
-\draw[thick] (ext) -- (uc5);
-
-% Include & Extend relationships
-\draw[->, >=stealth, dashed, thick] (uc4.east) -| ++(1.1,-1.0) |- (uc2.south);
-\node[anchor=west, font=\scriptsize, fill=white, inner sep=1.5pt] at (4.15,-3.8) {\texttt{<<include>>}};
-\draw[->, >=stealth, dashed, thick] (uc4.east) -- ++(1.8,0) |- (uc3.south);
-\node[anchor=west, font=\scriptsize, fill=white, inner sep=1.5pt] at (5.15,-4.15) {\texttt{<<include>>}};
-\draw[->, >=stealth, dashed, thick] (uc5.north) -- node[right, fill=white, inner sep=1.5pt, font=\scriptsize]{\texttt{<<include>>}} (uc6.east);
-\draw[->, >=stealth, dotted, thick] (uc1.east) to[bend right=18] node[below, fill=white, inner sep=1.5pt, font=\scriptsize]{\texttt{<<extend>>}} (uc7.east);
-
+\draw[dashed,thick] (-4.6,-7.3) rectangle (4.6,6.2);
+\node[font=\bfseries\normalsize] at (0,6.65) {HỆ THỐNG AI TRAVEL BOOKING ORCHESTRATOR};
+\node[uc] (uc01) at (0,5.1) {\textbf{UC-01:} Tiếp nhận yêu cầu \&\\bảo vệ thông tin cá nhân};
+\node[uc] (uc02) at (0,3.3) {\textbf{UC-02:} Tư vấn lựa chọn\\phương tiện};
+\node[uc] (uc03) at (0,1.5) {\textbf{UC-03:} Tư vấn lựa chọn\\lưu trú và chính sách};
+\node[uc] (uc04) at (0,-0.4) {\textbf{UC-04:} Tư vấn lịch trình\\kết hợp};
+\node[uc] (uc05) at (0,-2.3) {\textbf{UC-05:} Yêu cầu\\giữ chỗ tạm thời};
+\node[uc] (uc06) at (0,-4.3) {\textbf{UC-06:} Thông báo người phụ trách\\và chuyển tiếp hội thoại};
+\node[uc] (uc07) at (0,-6.2) {\textbf{UC-07:} Tổng hợp nhu cầu tư vấn\\đã bảo vệ quyền riêng tư};
+\begin{scope}[shift={(-6.8,1.5)}]
+\draw[thick] (0,.6) circle (.28); \draw[thick] (0,.32)--(0,-.4);
+\draw[thick] (-.4,.1)--(.4,.1); \draw[thick] (0,-.4)--(-.35,-.9);
+\draw[thick] (0,-.4)--(.35,-.9); \node[actor] at (0,-1.25) {Khách hàng};
+\coordinate (kh) at (.45,0);
+\end{scope}
+\begin{scope}[shift={(6.8,-4.5)}]
+\draw[thick] (0,.6) circle (.28); \draw[thick] (0,.32)--(0,-.4);
+\draw[thick] (-.4,.1)--(.4,.1); \draw[thick] (0,-.4)--(-.35,-.9);
+\draw[thick] (0,-.4)--(.35,-.9); \node[actor] at (0,-1.25) {Chủ Doanh nghiệp};
+\coordinate (cdn) at (-.45,0);
+\end{scope}
+\begin{scope}[shift={(6.8,1)}]
+\draw[thick] (0,.6) circle (.28); \draw[thick] (0,.32)--(0,-.4);
+\draw[thick] (-.4,.1)--(.4,.1); \draw[thick] (0,-.4)--(-.35,-.9);
+\draw[thick] (0,-.4)--(.35,-.9); \node[actor] at (0,-1.4) {Hệ thống Ngoại vi\\Zalo OA / Telegram};
+\coordinate (ext) at (-.45,0);
+\end{scope}
+\draw[assoc] (kh)--(uc01.west); \draw[assoc] (kh)--(uc02.west);
+\draw[assoc] (kh)--(uc03.west); \draw[assoc] (kh)--(uc04.west);
+\draw[assoc] (kh)--(uc05.west);
+\draw[assoc] (ext)--(uc02.east); \draw[assoc] (ext)--(uc03.east);
+\draw[assoc] (ext)--(uc05.east); \draw[assoc] (ext)--(uc06.north east);
+\draw[assoc] (cdn)--(uc06.east); \draw[assoc] (cdn)--(uc07.east);
+\draw[rel] (uc04.north)--node[fill=white,inner sep=1pt,font=\scriptsize]{<<include>>} (uc03.south);
+\draw[rel] (uc04.north west) to[out=135,in=-135] node[fill=white,inner sep=1pt,font=\scriptsize]{<<include>>} (uc02.south west);
+\draw[rel] (uc05.north)--node[fill=white,inner sep=1pt,font=\scriptsize]{<<extend>>} (uc04.south);
+\draw[rel] (uc05.south)--node[fill=white,inner sep=1pt,font=\scriptsize]{<<include>>} (uc06.north);
+\draw[rel,dotted] (uc01.east) to[out=-15,in=15] node[fill=white,inner sep=1pt,font=\scriptsize,pos=.55]{<<include>>} (uc07.north east);
 \end{tikzpicture}
 }
 \caption{Sơ đồ Ca Sử dụng Tổng thể của Nền tảng AI Travel Booking Orchestrator}

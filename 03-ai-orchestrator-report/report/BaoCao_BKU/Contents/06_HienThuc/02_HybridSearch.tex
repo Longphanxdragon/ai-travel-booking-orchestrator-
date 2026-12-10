@@ -26,3 +26,43 @@ for doc_idx in range(len(self.corpus)):
 \end{lstlisting}
 
 Đây là trích đoạn của bộ tìm kiếm hiện tại trong bộ nhớ. Nhánh dense dùng vector projector tất định 64 chiều dựa trên trục khái niệm và character trigram; ví dụ Qdrant ở Chương 5 là kiến trúc đích, chưa được gọi bởi đoạn mã này.
+
+\subsection{Mã giả chiếu vector ngữ nghĩa 64 chiều}
+
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{Văn bản $T$; 32 trục khái niệm du lịch $\mathcal{C}$.}
+\KwOut{Vector đơn vị $\mathbf{v}\in\mathbb{R}^{64}$.}
+\BlankLine
+Chuyển $T$ thành chữ thường và loại bỏ ký tự thừa để được $T_{\text{clean}}$\;
+Khởi tạo vector 64 phần tử bằng 0\;
+\BlankLine
+\textbf{Pha 1: Ánh xạ khái niệm đồng nghĩa}\;
+\For{mỗi trục khái niệm $C_i$, $i=0,\dots,31$}{
+    \For{mỗi cụm từ đồng nghĩa $w\in C_i$}{
+        \If{$w$ xuất hiện trong $T_{\text{clean}}$}{
+            Tăng $v_i$ theo trọng số của trục khái niệm $C_i$\;
+        }
+    }
+}
+\BlankLine
+\textbf{Pha 2: Ánh xạ character trigram}\;
+Tách $T_{\text{clean}}$ thành các cụm ba ký tự liên tiếp $\mathcal{G}$\;
+\For{mỗi trigram $g\in\mathcal{G}$}{
+    $j\leftarrow32+\text{HàmBăm}(g)\bmod32$\;
+    Tăng $v_j$ thêm 1\;
+}
+\BlankLine
+\textbf{Pha 3: Chuẩn hóa}\;
+$norm\leftarrow\sqrt{\sum_{m=0}^{63}v_m^2}$\;
+\If{$norm>0$}{
+    \For{$m\leftarrow0$ \KwTo $63$}{
+        $v_m\leftarrow v_m/norm$\;
+    }
+}
+\Return{$\mathbf{v}$}\;
+\caption{Thuật toán chiếu vector ngữ nghĩa tất định 64 chiều}
+\label{alg:dense_64d}
+\end{algorithm}
+\noindent Giải thuật~\ref{alg:dense_64d} có độ phức tạp phụ thuộc độ dài văn bản và kích thước từ điển khái niệm; nhánh trigram giúp chịu lỗi chính tả nhẹ, trong khi trục khái niệm bắt các cụm đồng nghĩa. Đây là chiếu nội bộ trong bộ nhớ, không đồng nhất với embedding hoặc index vector của dịch vụ thương mại.

@@ -25,3 +25,72 @@ cls._node_synthesizer(state)
 \end{lstlisting}
 
 Đoạn mã cho thấy nguyên mẫu hiện thực điều phối bằng các nhánh Python tất định; nó chưa khởi tạo LangGraph \texttt{StateGraph}. LangGraph là kiến trúc thiết kế được mô tả ở Chương 5, chưa phải thư viện đang chạy trong bản hiện thực này.
+
+\subsection{Mã giả điều phối toàn trình}
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{Yêu cầu \texttt{ChatRequest(session\_id,message,channel)}.}
+\KwOut{\texttt{ChatResponse(reply,intent\_detected,actions)}.}
+\BlankLine
+\If{Tin nhắn vi phạm ngân sách token hoặc giới hạn tần suất}{
+    Chặn yêu cầu và \Return{phản hồi từ chối lịch sự}\;
+}
+$cleaned\_query\leftarrow$ AnonymizePII($message$)\;
+Khởi tạo \texttt{AgentState} với phiên và truy vấn đã làm sạch\;
+\BlankLine
+Phân loại nhãn \texttt{intent} thành BUS\_ONLY, HOTEL\_ONLY, COMBO\_INQUIRY hoặc POLICY\_QA\;
+Bóc tách tiêu chí xe và tiêu chí phòng từ truy vấn\;
+\BlankLine
+\If{intent thuộc BUS\_ONLY hoặc COMBO\_INQUIRY}{
+    Ghi kết quả tra cứu xe vào trạng thái\;
+}
+\If{intent thuộc HOTEL\_ONLY hoặc COMBO\_INQUIRY}{
+    Ghi kết quả tra cứu phòng vào trạng thái\;
+}
+\If{intent thuộc POLICY\_QA hoặc COMBO\_INQUIRY}{
+    Thực hiện tìm kiếm lai RRF và ghi ngữ cảnh chính sách\;
+}
+\BlankLine
+\If{đã có kết quả xe và kết quả phòng}{
+    Tính $\Delta T=T_{\text{checkin}}-T_{\text{arrival}}$\;
+    \eIf{$\Delta T>3.0$}{
+        Đánh dấu xung đột và ghép khuyến nghị check-in sớm hoặc gửi hành lý\;
+    }{
+        Đánh dấu lịch trình khớp\;
+    }
+}
+Tổng hợp Markdown và danh sách nút hành động\;
+\Return{\texttt{ChatResponse}}\;
+\caption{Thuật toán điều phối đa tác tử trên AgentState}
+\label{alg:orchestrator_pipeline}
+\end{algorithm}
+
+\subsection{Mã giả bảo vệ ba lớp}
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\SetAlgoLined
+\KwIn{Định danh khách hàng $u$; tin nhắn $msg$; thời điểm $t_{\text{now}}$.}
+\KwOut{ALLOW hoặc BLOCK kèm mã nguyên nhân.}
+\BlankLine
+\textbf{Lớp 1: Circuit Breaker}\;
+\If{cầu dao đang OPEN}{
+    \If{đã hết thời gian phục hồi}{Chuyển sang HALF\_OPEN\;}
+    \Else{\Return{BLOCK(SERVICE\_TEMPORARILY\_UNAVAILABLE)}\;}
+}
+\BlankLine
+\textbf{Lớp 2: Sliding Window}\;
+Loại bỏ yêu cầu cũ hơn cửa sổ thời gian của hàng đợi $Q_u$\;
+\If{số yêu cầu trong $Q_u$ đã đạt giới hạn}{
+    \Return{BLOCK(RATE\_LIMIT\_EXCEEDED)}\;
+}
+Thêm $t_{\text{now}}$ vào $Q_u$\;
+\BlankLine
+\textbf{Lớp 3: Ngân sách và Prompt Injection}\;
+\If{$msg$ dài vượt ngân sách hoặc chứa mẫu prompt injection}{
+    \Return{BLOCK(PROMPT\_INJECTION\_OR\_BUDGET\_VIOLATION)}\;
+}
+\Return{ALLOW}\;
+\caption{Thuật toán bảo vệ cổng tiếp nhận ba lớp}
+\label{alg:system_guardrails}
+\end{algorithm}
